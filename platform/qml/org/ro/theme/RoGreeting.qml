@@ -13,15 +13,27 @@ Item {
     property color textColor: "white"
     property color accentColor: "#C9A86A"   // şafak altını
     property real fontPixelSize: 72
+    // Başlangıç dili ("tr_TR", "en_US", "pt_BR"…): döngü bu dilin selamıyla başlar.
+    // Eşleşme yoksa "Merhaba". Değişince baştan başlar.
+    property string language: Qt.locale().name
+    // restart() sonrası ilk sözcük açılmadan önceki bekleme (ms), ör. sayfa kayması bitsin diye
+    property int startDelay: 0
 
-    // Karşılama sözcükleri (rtl: sağdan sola açılır)
+    // Karşılama sözcükleri (l: dil kodu, rtl: sağdan sola açılır)
     readonly property var words: [
-        { t: "Merhaba" },  { t: "Hello" },     { t: "Hallo" },
-        { t: "Bonjour" },  { t: "Hola" },      { t: "Ciao" },
-        { t: "Olá" },      { t: "Привет" },    { t: "مرحبا", rtl: true },
-        { t: "こんにちは" }, { t: "你好" },      { t: "안녕하세요" },
-        { t: "Γεια σας" }, { t: "Salam" }
+        { t: "Merhaba", l: "tr" },  { t: "Hello", l: "en" },     { t: "Hallo", l: "de" },
+        { t: "Bonjour", l: "fr" },  { t: "Hola", l: "es" },      { t: "Ciao", l: "it" },
+        { t: "Olá", l: "pt" },      { t: "Привет", l: "ru" },    { t: "مرحبا", l: "ar", rtl: true },
+        { t: "こんにちは", l: "ja" }, { t: "你好", l: "zh" },      { t: "안녕하세요", l: "ko" },
+        { t: "Γεια σας", l: "el" }, { t: "Salam", l: "az" }
     ]
+
+    function startIndex() {
+        const code = String(language).split(/[_.@-]/)[0].toLowerCase();
+        for (let i = 0; i < words.length; i++)
+            if (words[i].l === code) return i;
+        return 0;
+    }
 
     property int idx: 0
     readonly property var cur: words[idx]
@@ -42,11 +54,30 @@ Item {
     Accessible.name: cur.t
 
     function showStatic() {
-        if (reducedMotion) idx = 0;   // yalnız "Merhaba"
+        if (reducedMotion) idx = startIndex();   // yalnız başlangıç dilinin selamı
         reveal = 1; lift = 0; wordOpacity = 1;
     }
-    onReducedMotionChanged: if (reducedMotion) showStatic()
-    Component.onCompleted: if (reducedMotion || !running) showStatic()
+    // Döngüyü başlangıç dilinin selamından, açılma anından yeniden başlatır.
+    // Sayfa ekrana geldiğinde çağrılır; görünmezken dönen döngü kaldığı yerden sürmez.
+    function restart() {
+        delay.stop();
+        cycle.stop();
+        idx = startIndex();
+        reveal = 0; lift = 6; wordOpacity = 0;
+        if (reducedMotion) showStatic();
+        else if (startDelay > 0) delay.restart();
+        else cycle.start();
+    }
+    Timer { id: delay; interval: root.startDelay; onTriggered: cycle.start() }
+    onReducedMotionChanged: {
+        if (reducedMotion) { delay.stop(); cycle.stop(); showStatic(); }
+        else restart();
+    }
+    onLanguageChanged: restart()
+    Component.onCompleted: {
+        idx = startIndex();
+        if (reducedMotion || !running) showStatic();
+    }
 
     // Görünmez ölçüm: en geniş sözcük, genişliğin sözcükten sözcüğe değişmemesi için
     Repeater {
@@ -107,6 +138,7 @@ Item {
 
     // aç → bekle → sön → sıradaki sözcük
     SequentialAnimation {
+        id: cycle
         loops: Animation.Infinite
         running: !root.reducedMotion
         paused: !root.running
