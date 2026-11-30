@@ -1,5 +1,5 @@
 Name:           ro-theme
-Version:        2.0.3
+Version:        2.0.4
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -120,6 +120,12 @@ exit 0
 %doc README.md
 
 %changelog
+* Mon Nov 30 2026 Project Ro-ASD <contact@roasd.org> - 2.0.4-1
+- org.ro.theme: DawnScene dawn scene for the setup wizard (hills, sun and moon,
+  stars, birds, progress, finale), RoGreeting multilingual greeting that starts
+  with the chosen language, RoNavButton corner button
+- Plasma: 8 px horizontal padding on tool buttons
+
 * Mon Nov 02 2026 Project Ro-ASD <contact@roasd.org> - 2.0.3-1
 - Plasma themes follow the system accent colour: RoDark and RoLight no longer
   ship their own colors file; the logo, Plymouth and GRUB stay Ro blue
