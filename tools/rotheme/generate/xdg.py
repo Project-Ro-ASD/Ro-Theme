@@ -24,6 +24,14 @@ def _kdeglobals(t) -> KConfig:
         "XftHintStyle": fonts.rendering.hintStyle,
         "XftSubPixel": fonts.rendering.subPixel,
     }
+    # SYS-02: font roles are written only when they differ from Fedora's Noto defaults
+    fedora = {"font": ("general", "Noto Sans"), "fixed": ("fixed", "Noto Sans Mono"),
+              "smallestReadableFont": ("small", "Noto Sans"), "toolBarFont": ("toolbar", "Noto Sans"),
+              "menuFont": ("menu", "Noto Sans")}
+    for key, (role, family) in fedora.items():
+        font = getattr(fonts, role)
+        if font.family != family:
+            cfg.groups["[General]"][key] = font_string(font)
     cfg.groups["[KDE]"] = {
         "contrast": "4",
         "LookAndFeelPackage": manifest.THEMES["dark"][1],

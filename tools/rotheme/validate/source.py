@@ -977,9 +977,16 @@ def _(ctx):
             errors.append("XDG kdeglobals: [WM] activeFont fonts.windowTitle ile eşleşmeli")
         if not _font_ok(actual):
             errors.append("XDG kdeglobals: activeFont 19 alanlı QFont dizgisi olmalı")
-        for key in roles:
-            if key in kde.groups.get("[General]", {}):
-                errors.append(f"XDG kdeglobals: [General] {key} sistemde tanımlanmamalı")
+        # SYS-02: a font role is written only when it differs from Fedora's Noto default
+        fedora = {"font": "Noto Sans", "fixed": "Noto Sans Mono", "smallestReadableFont": "Noto Sans",
+                  "toolBarFont": "Noto Sans", "menuFont": "Noto Sans"}
+        for key, role in roles.items():
+            present = key in kde.groups.get("[General]", {})
+            if fonts[role]["family"] == fedora[key]:
+                if present:
+                    errors.append(f"XDG kdeglobals: [General] {key} Fedora ile aynı, sistemde tanımlanmamalı")
+            elif kde.get("[General]", key) != expected[key]:
+                errors.append(f"XDG kdeglobals: [General] {key} fonts.json ile eşleşmeli")
         for key, value in xft.items():
             actual = kde.get("[General]", key)
             if actual != value:
