@@ -73,7 +73,7 @@ if (clock) {
     clock.writeConfig("showDate", "false");
     clock.writeConfig("showSeconds", "false");
     clock.writeConfig("autoFontAndSize", "false");
-    clock.writeConfig("fontFamily", "Noto Sans SemiBold");
+    clock.writeConfig("fontFamily", "Inter SemiBold");
     clock.writeConfig("fontSize", "13");
 }
 

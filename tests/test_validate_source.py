@@ -90,10 +90,16 @@ def defaults(mode: str, fonts) -> str:
 
 def xdg(fonts) -> dict[str, str]:
     active = tok.font_string(fonts["windowTitle"])
+    # SYS-02: only font roles that differ from Fedora's Noto defaults are written
+    fedora = {"font": ("general", "Noto Sans"), "fixed": ("fixed", "Noto Sans Mono"),
+              "smallestReadableFont": ("small", "Noto Sans"), "toolBarFont": ("toolbar", "Noto Sans"),
+              "menuFont": ("menu", "Noto Sans")}
+    roles = "".join(f"{key}={tok.font_string(fonts[role])}\n"
+                    for key, (role, family) in fedora.items() if fonts[role]["family"] != family)
     image = "file:///usr/share/plasma/look-and-feel/org.ro.dark/contents/lockscreen/assets/login.jpg"
     return {
         "kdeglobals": KConfig.parse(
-            "[General]\nXftAntialias=true\nXftHintStyle=hintslight\nXftSubPixel=rgb\n\n"
+            "[General]\nXftAntialias=true\nXftHintStyle=hintslight\nXftSubPixel=rgb\n" + roles + "\n"
             f"[WM]\nactiveFont={active}\n\n[KDE]\nShowIconsOnPushButtons=false\n").dump(),
         "kcmfonts": "[General]\nforceFontDPI=0\n",
         "breezerc": "[Style]\nViewDrawTreeBranchLines=false\nMenuOpacity=60\n",
