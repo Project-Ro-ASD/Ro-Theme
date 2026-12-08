@@ -100,7 +100,7 @@ Button {
             LayoutMirroring.enabled: control.circleOnRight
 
             Item {
-                visible: control.isCircle || control.icon.name.length > 0
+                visible: control.display !== AbstractButton.TextOnly && (control.isCircle || control.icon.name.length > 0)
                 Layout.preferredWidth: control.isCircle ? 56 : 18
                 Layout.preferredHeight: control.isCircle ? 56 : 18
                 Layout.alignment: Qt.AlignVCenter
@@ -117,7 +117,8 @@ Button {
             }
 
             Label {
-                visible: control.text.length > 0
+                // IconOnly: the text stays for tooltips and screen readers but is not drawn
+                visible: control.text.length > 0 && control.display !== AbstractButton.IconOnly
                 text: control.text
                 // Yuvarlak okta etiket düğmenin dışında, tepenin üstünde: her iki modda beyaz
                 color: control.isCircle ? "#FFFFFF" : control.fgColor
