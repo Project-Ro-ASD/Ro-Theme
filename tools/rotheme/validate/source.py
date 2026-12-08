@@ -1270,6 +1270,26 @@ def _(ctx):
     yield from _emit(errors, "KWin efekti doğru")
 
 
+@check("VAL-AST-05", "assets", "ikon teması sembolik bağları")
+def _(ctx):
+    base = ctx.root / manifest.ICONS_DIR
+    root = base.resolve()
+    errors = []
+    if base.is_dir():
+        for path in sorted(base.rglob("*")):
+            if not path.is_symlink():
+                continue
+            label = str(path.relative_to(ctx.root))
+            try:
+                target = path.resolve(strict=True)
+            except (OSError, RuntimeError):
+                errors.append(f"{label}: kırık bağlantı")
+                continue
+            if not target.is_relative_to(root):
+                errors.append(f"{label}: bağlantı tema dışına çıkıyor")
+    yield from _emit(errors, "ikon teması sembolik bağları sağlam")
+
+
 @check("VAL-FRS-01", "freshness", "belirteç ve üretim senkronizasyonu")
 def _(ctx):
     if not ctx.freshness:

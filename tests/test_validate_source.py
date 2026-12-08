@@ -339,6 +339,29 @@ class SourceChecksTest(unittest.TestCase):
         write_bytes(self.root / manifest.ICONS_DIR / "mimetypes/16/text-x-generic.svg", b"<svg/>")
         self.assert_fails("VAL-AST-02")
 
+    def test_symlink_good_relative_link(self):
+        icons = self.root / manifest.ICONS_DIR
+        write(icons / "mimetypes/16/text-x-script.svg", "<svg/>")
+        (icons / "mimetypes/22").mkdir(parents=True, exist_ok=True)
+        (icons / "mimetypes/22/text-plain.svg").symlink_to("../16/text-x-script.svg")
+        results = self.results("VAL-AST-05")
+        self.assertEqual(["OK"], [r.status for r in results])
+
+    def test_symlink_dangling_failure(self):
+        icons = self.root / manifest.ICONS_DIR
+        (icons / "mimetypes/16").mkdir(parents=True, exist_ok=True)
+        (icons / "mimetypes/16/application-json.svg").symlink_to("text-x-script.svg")
+        messages = [r.message for r in self.results("VAL-AST-05") if r.status == "FAIL"]
+        self.assertTrue(any("kırık bağlantı" in m for m in messages), messages)
+
+    def test_symlink_outside_theme_failure(self):
+        icons = self.root / manifest.ICONS_DIR
+        write(self.root / "outside.svg", "<svg/>")
+        (icons / "mimetypes/16").mkdir(parents=True, exist_ok=True)
+        (icons / "mimetypes/16/escape.svg").symlink_to(self.root / "outside.svg")
+        messages = [r.message for r in self.results("VAL-AST-05") if r.status == "FAIL"]
+        self.assertTrue(any("tema dışına" in m for m in messages), messages)
+
     def test_freshness_failure(self):
         with mock.patch("rotheme.generate.collect", return_value={"dist/qml/RoTokens.qml": b"farkli"}):
             results = self.results("VAL-FRS-01", freshness=True)
