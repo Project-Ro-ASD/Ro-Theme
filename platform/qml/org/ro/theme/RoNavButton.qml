@@ -23,6 +23,11 @@ Button {
     readonly property color glassFill: dark
         ? Qt.rgba(1, 1, 1, 0.10 + (enabled && hovered ? 0.08 : 0))
         : Qt.rgba(1, 1, 1, 0.62 + (enabled && hovered ? 0.12 : 0))
+    // Dolu düğme iki modda aynı tarzda: vurgu dolgusu. Açıkta en ön tepe vurguyla aynı mavide,
+    // bu yüzden açıkta vurgunun bir ton açığı kullanılır; koyuda vurgu tepeden zaten açık.
+    readonly property color filledColor: dark
+        ? Kirigami.Theme.highlightColor
+        : Qt.lighter(Kirigami.Theme.highlightColor, 1.35)
     readonly property color glassBorder: dark
         ? Qt.rgba(1, 1, 1, 0.25)
         : Qt.rgba(1, 1, 1, 0.85)
@@ -50,12 +55,10 @@ Button {
             x: control.isCircle && control.circleOnRight ? parent.width - width : 0
             anchors.verticalCenter: parent.verticalCenter
             radius: height / 2
-            color: control.isFilled ? Kirigami.Theme.highlightColor : control.glassFill
+            color: control.isFilled ? control.filledColor : control.glassFill
             border.width: (control.isCircle && control.isFilled) ? 0 : 1
-            // Açıkta vurgu dolgusu en ön tepeyle aynı mavide; beyaz kenar düğmeyi ayırır
-            border.color: control.isFilled
-                ? (control.dark ? Qt.rgba(201 / 255, 168 / 255, 106 / 255, 0.6) : Qt.rgba(1, 1, 1, 0.9))
-                : control.glassBorder
+            // Dolu düğmenin kenarı iki modda aynı: ince, yarı saydam beyaz
+            border.color: control.isFilled ? Qt.rgba(1, 1, 1, 0.45) : control.glassBorder
 
             Behavior on color { ColorAnimation { duration: 120 } }
 
@@ -107,6 +110,8 @@ Button {
                     width: control.isCircle ? 24 : 18
                     height: width
                     source: control.icon.name
+                    // Sembolik ok yazıyla aynı renge boyansın (maske olmadan koyu kalıyordu)
+                    isMask: true
                     color: control.fgColor
                 }
             }
