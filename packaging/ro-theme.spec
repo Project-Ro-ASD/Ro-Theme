@@ -64,6 +64,14 @@ exit 0
 %posttrans
 set +e
 
+# ICO-08: Fedora refreshes only the hicolor icon cache; build the Ro icon theme caches here.
+if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+  for icon_theme in ro-icons ro-icons-light; do
+    [ -d "/usr/share/icons/$icon_theme" ] \
+      && gtk-update-icon-cache --quiet --force "/usr/share/icons/$icon_theme" >/dev/null 2>&1
+  done
+fi
+
 theme_root=/usr/share/plymouth/themes/ro-theme
 stamp_dir=/var/lib/ro-theme
 stamp_file=$stamp_dir/plymouth.sha256
@@ -116,6 +124,8 @@ fi
 exit 0
 
 %files -f ro-theme.files
+%ghost %{_datadir}/icons/ro-icons/icon-theme.cache
+%ghost %{_datadir}/icons/ro-icons-light/icon-theme.cache
 %license LICENSE LICENSES/CC-BY-SA-4.0.txt LICENSES/ASSETS.md
 %doc README.md
 
