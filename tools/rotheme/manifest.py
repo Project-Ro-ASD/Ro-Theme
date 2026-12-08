@@ -23,6 +23,8 @@ DEFAULT_THEME = "dark"
 LAYOUT_TEMPLATE = "org.ro.desktop"
 AURORAE_LIBRARY = "org.kde.kwin.aurorae.v2"
 ICON_THEME = {"light": "ro-icons-light", "dark": "ro-icons"}
+# ICO-08: icon caches built by %posttrans and owned as %ghost
+ICON_CACHES = tuple(f"/usr/share/icons/{name}/icon-theme.cache" for name in ("ro-icons", "ro-icons-light"))
 CURSOR_THEME = "breeze_cursors"
 PLYMOUTH_THEME = "ro-theme"
 KWIN_EFFECT = "ro-login-reveal"
