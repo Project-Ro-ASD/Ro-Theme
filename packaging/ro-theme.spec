@@ -124,8 +124,6 @@ fi
 exit 0
 
 %files -f ro-theme.files
-%ghost %{_datadir}/icons/ro-icons/icon-theme.cache
-%ghost %{_datadir}/icons/ro-icons-light/icon-theme.cache
 %license LICENSE LICENSES/CC-BY-SA-4.0.txt LICENSES/ASSETS.md
 %doc README.md
 
