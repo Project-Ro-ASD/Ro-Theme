@@ -39,50 +39,50 @@ Color=39,104,116
 [Color7]
 Color=231,232,235
 
-[ColorIntense0]
+[Color0Intense]
 Color=181,182,182
 
-[ColorIntense1]
+[Color1Intense]
 Color=228,179,176
 
-[ColorIntense2]
+[Color2Intense]
 Color=176,207,189
 
-[ColorIntense3]
+[Color3Intense]
 Color=214,197,166
 
-[ColorIntense4]
+[Color4Intense]
 Color=183,197,224
 
-[ColorIntense5]
+[Color5Intense]
 Color=203,193,231
 
-[ColorIntense6]
+[Color6Intense]
 Color=179,202,206
 
-[ColorIntense7]
+[Color7Intense]
 Color=247,247,248
 
-[ColorFaint0]
+[Color0Faint]
 Color=170,171,172
 
-[ColorFaint1]
+[Color1Faint]
 Color=225,168,165
 
-[ColorFaint2]
+[Color2Faint]
 Color=165,200,180
 
-[ColorFaint3]
+[Color3Faint]
 Color=208,189,153
 
-[ColorFaint4]
+[Color4Faint]
 Color=172,189,219
 
-[ColorFaint5]
+[Color5Faint]
 Color=196,185,228
 
-[ColorFaint6]
+[Color6Faint]
 Color=169,195,199
 
-[ColorFaint7]
+[Color7Faint]
 Color=245,246,247

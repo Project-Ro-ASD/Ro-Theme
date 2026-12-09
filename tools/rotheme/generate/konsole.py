@@ -19,9 +19,10 @@ def _scheme(c: Group, dark: bool) -> str:
     lines = ["[Background]", f"Color={rgb(bg)}", "", "[BackgroundIntense]", f"Color={rgb(bg)}", "",
              "[Foreground]", f"Color={rgb(fg)}", "", "[ForegroundIntense]", f"Color={rgb(fg)}", "",
              "[General]", f"Description=Ro {'Dark' if dark else 'Light'}", "Opacity=1", "Blur=false", ""]
-    for label, values in (("Color", base), ("ColorIntense", intense), ("ColorFaint", faint)):
+    for label, values in (("Color", base), ("Color{}Intense", intense), ("Color{}Faint", faint)):
         for i, value in enumerate(values):
-            lines += [f"[{label}{i}]", f"Color={rgb(_hex(value))}", ""]
+            section = label.format(i) if "{}" in label else f"{label}{i}"
+            lines += [f"[{section}]", f"Color={rgb(_hex(value))}", ""]
     return "\n".join(lines)
 
 
