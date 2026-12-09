@@ -27,5 +27,14 @@
     "deliver the KCalc patch through its application package or upstream",
     "verify a complete updated Plasma session, Wayland, scaling and all controls"
   ],
-  "kcalcApplyCommand": "git apply --unidiff-zero kcalc-system-palette.patch"
+  "kcalcApplyCommand": "git apply --unidiff-zero kcalc-system-palette.patch",
+  "distributionRoute": {
+    "decision": "existing KDE/Flathub packages",
+    "approvedBy": "Fatmanur",
+    "date": "2026-12-09",
+    "separateRoIntegrationPackage": false,
+    "kcalcReview": "https://github.com/flathub/org.kde.kcalc/pull/105",
+    "gtkReview": "https://github.com/flathub/org.gtk.Gtk3theme.Breeze/issues/170#issuecomment-7550994844",
+    "kdeInventMrCreated": false
+  }
 }
