@@ -1,0 +1,31 @@
+{
+  "status": "experimental-not-installed",
+  "gtkFamily": "Breeze-GTK + KDE colors",
+  "productionReady": false,
+  "moduleSource": "https://github.com/KDE/kde-gtk-config/blob/v6.7.5/color-reload-module/reloader.c",
+  "moduleChanges": [
+    "load colors at startup",
+    "explicit runtime color-file path",
+    "diagnostic read result"
+  ],
+  "kcalcSource": "https://download.kde.org/stable/release-service/26.08.3/src/kcalc-26.08.3.tar.xz",
+  "kcalcSourceSha256": "234817c21817d604da78e204bd040027a7dad390bd67ecd38cd819135f6d7736",
+  "kcalcPatch": "kcalc-system-palette.patch",
+  "runtimePermission": "xdg-run/ro-theme-gtk:ro",
+  "gtkModuleEnvironment": "GTK_MODULES=<absolute path to runtime-compatible module>",
+  "colorFileEnvironment": "RO_GTK_COLORS_FILE=<absolute runtime color-file path>",
+  "themeAlias": {
+    "name": "Breeze-Dark",
+    "gtk.css": "@import url(\"/usr/share/runtime/share/themes/Breeze/gtk-3.0/gtk-dark.css\");",
+    "purpose": "use current Breeze dark CSS instead of the retired hardcoded theme",
+    "testDeployment": "additional sandbox XDG_DATA_DIRS entry; no GTK_THEME override"
+  },
+  "startup": "finish KDE kconf_update before KDED in a fresh test profile",
+  "remaining": [
+    "package the module for the target Flatpak runtime",
+    "agree ownership of the generated-color export and sandbox integration",
+    "deliver the KCalc patch through its application package or upstream",
+    "verify a complete updated Plasma session, Wayland, scaling and all controls"
+  ],
+  "kcalcApplyCommand": "git apply --unidiff-zero kcalc-system-palette.patch"
+}
