@@ -51,7 +51,20 @@ def _defaults(t, theme: str) -> str:
     cfg.groups["[kwinrc][org.kde.kdecoration2]"] = {
         "library": manifest.AURORAE_LIBRARY, "theme": manifest.aurorae_theme(theme)}
     cfg.groups["[ksplashrc][KSplash]"] = {"Engine": "KSplashQML", "Theme": look_and_feel}
-    cfg.groups["[kcminputrc][Mouse]"] = {"cursorTheme": manifest.CURSOR_THEME}
+    cfg.groups["[kcminputrc][Mouse]"] = {
+        "cursorTheme": manifest.CURSOR_THEME,
+        "cursorSize": "24",
+    }
+    cfg.groups["[klaunchrc][FeedbackStyle]"] = {
+        "BusyCursor": "true",
+        "TaskbarButton": "true",
+    }
+    cfg.groups["[klaunchrc][BusyCursorSettings]"] = {
+        "Bouncing": "false",
+        "Blinking": "false",
+        "Timeout": "5",
+    }
+    cfg.groups["[klaunchrc][TaskbarButtonSettings]"] = {"Timeout": "5"}
     cfg.groups["[Wallpaper]"] = {"Image": style}
     return cfg.dump()
 

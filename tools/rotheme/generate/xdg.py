@@ -73,6 +73,11 @@ def outputs(ctx) -> dict[str, str]:
             "[Greeter][Wallpaper][org.kde.image][General]": {
                 "Image": lock, "PreviewImage": lock, "Blur": "false"},
         }),
+        "klaunchrc": _simple({
+            "[FeedbackStyle]": {"BusyCursor": "true", "TaskbarButton": "true"},
+            "[BusyCursorSettings]": {"Bouncing": "false", "Blinking": "false", "Timeout": "5"},
+            "[TaskbarButtonSettings]": {"Timeout": "5"},
+        }),
         "kwinrc": _simple({
             "[org.kde.kdecoration2]": {
                 "library": manifest.AURORAE_LIBRARY,

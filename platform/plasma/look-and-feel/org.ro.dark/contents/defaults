@@ -30,6 +30,19 @@ Theme=org.ro.dark
 
 [kcminputrc][Mouse]
 cursorTheme=breeze_cursors
+cursorSize=24
+
+[klaunchrc][FeedbackStyle]
+BusyCursor=true
+TaskbarButton=true
+
+[klaunchrc][BusyCursorSettings]
+Bouncing=false
+Blinking=false
+Timeout=5
+
+[klaunchrc][TaskbarButtonSettings]
+Timeout=5
 
 [Wallpaper]
 Image=RoDark
