@@ -52,7 +52,7 @@ def _defaults(t, theme: str) -> str:
         "library": manifest.AURORAE_LIBRARY, "theme": manifest.aurorae_theme(theme)}
     cfg.groups["[ksplashrc][KSplash]"] = {"Engine": "KSplashQML", "Theme": look_and_feel}
     cfg.groups["[kcminputrc][Mouse]"] = {
-        "cursorTheme": manifest.CURSOR_THEME,
+        "cursorTheme": manifest.CURSOR_THEME[theme],
         "cursorSize": "24",
     }
     cfg.groups["[klaunchrc][FeedbackStyle]"] = {

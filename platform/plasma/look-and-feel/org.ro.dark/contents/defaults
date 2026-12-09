@@ -29,7 +29,7 @@ Engine=KSplashQML
 Theme=org.ro.dark
 
 [kcminputrc][Mouse]
-cursorTheme=breeze_cursors
+cursorTheme=Breeze_Light
 cursorSize=24
 
 [klaunchrc][FeedbackStyle]

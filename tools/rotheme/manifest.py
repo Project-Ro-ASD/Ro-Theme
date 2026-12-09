@@ -25,7 +25,8 @@ AURORAE_LIBRARY = "org.kde.kwin.aurorae.v2"
 ICON_THEME = {"light": "ro-icons-light", "dark": "ro-icons"}
 # ICO-08: icon caches built by %posttrans and owned as %ghost
 ICON_CACHES = tuple(f"/usr/share/icons/{name}/icon-theme.cache" for name in ("ro-icons", "ro-icons-light"))
-CURSOR_THEME = "breeze_cursors"
+# CUR-04: dark Ro uses the light Breeze cursor for contrast; light Ro keeps the dark cursor.
+CURSOR_THEME = {"light": "breeze_cursors", "dark": "Breeze_Light"}
 PLYMOUTH_THEME = "ro-theme"
 KWIN_EFFECT = "ro-login-reveal"
 STAMP_DIR = "/var/lib/ro-theme"
