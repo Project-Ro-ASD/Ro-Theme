@@ -84,6 +84,12 @@ def build_parser() -> argparse.ArgumentParser:
     sp.add_argument("--remove", action="store_true", help="önizlemeyi geri al")
     sp.set_defaults(func=_module("preview"))
 
+    ca = sub.add_parser("cursor-acceptance", help="imleç ayarlarını, Xcursor varlıklarını ve sentetik ölçek panosunu denetle")
+    ca.add_argument("--root", type=Path, metavar="DİZİN", default=ROOT)
+    ca.add_argument("--output", type=Path, help="sentetik SVG pano yolu")
+    ca.add_argument("--skip-missing-system-assets", action="store_true")
+    ca.set_defaults(func=_module("cursor_acceptance"))
+
     rb = sub.add_parser("rpm-build", help="kaynak tarball, SRPM ve noarch RPM üret")
     rb.add_argument("--topdir", type=Path, default=ROOT / "build" / "rpmbuild")
     rb.add_argument("--container", action="store_true", help="fedora:44 podman konteynerinde derle")
