@@ -50,5 +50,17 @@ The patch is not referenced by the Ro-Theme RPM or any install manifest. The
 release keeps the KDE screen and the monochrome Ro icons from PR #41.
 The team must choose the alternatives and coordinate a plasma-desktop downstream
 package via LGN-13. Integration/merge is deferred until after 24 December 2026.
-Multi-screen behavior, screen-reader output, touch/keyboard runtime acceptance,
-and real power actions remain integration tests. No such action was attempted.
+Keyboard runtime validation is recorded in Docs PR #118: 45 scenarios on the
+private virtual compositor covered Right/Left, Tab/Shift+Tab, Return/keypad Enter,
+Space, Escape and countdown cancellation in both palettes. All three shapes were
+traversed. Four additional cases within that count used the pristine patched QML
+without passive observation code. QML disk caching was disabled to prevent stale
+preview components when the upstream baseline and candidates share a temporary
+path. All session requests went to non-operational private recorders; the private
+logind fixture has no power action methods. No real session or power action ran.
+
+The upstream baseline and candidates share `qmlRegisterType requires absolute
+URLs` warnings in the extracted runtime; this is not a zero-warning claim.
+Screen-reader output, physical input/display acceptance, touch, multi-screen,
+update-action branches, restricted-capability branches and package integration
+remain open. Keyboard evidence does not decide OUT-05 or any design alternative.
