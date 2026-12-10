@@ -79,11 +79,14 @@ def outputs(ctx) -> dict[str, str]:
             "[BusyCursorSettings]": {"Bouncing": "false", "Blinking": "false", "Timeout": "5"},
             "[TaskbarButtonSettings]": {"Timeout": "5"},
         }),
+        # CUR-03/04: yeni kullanıcı da varsayılan koyu temanın imlecini alsın (global tema uygulanmadan).
+        "kcminputrc": _simple({"[Mouse]": {"cursorTheme": manifest.CURSOR_THEME["dark"], "cursorSize": "24"}}),
         "kwinrc": _simple({
             "[org.kde.kdecoration2]": {
                 "library": manifest.AURORAE_LIBRARY,
                 "theme": manifest.aurorae_theme("dark"),
-                "ButtonsOnLeft": "M",
+                # WD-16 (10 Aralık): sol boş; pencere menüsü başlığa sağ tıkla ya da Alt+F3 ile açılır.
+                "ButtonsOnLeft": "",
                 "ButtonsOnRight": "IAX",
             },
             "[Plugins]": {f"{manifest.KWIN_EFFECT}Enabled": "true"},

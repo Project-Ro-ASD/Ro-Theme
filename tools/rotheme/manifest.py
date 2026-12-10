@@ -87,8 +87,9 @@ INSTALL: tuple[Entry, ...] = (
     Entry("platform/kwin/effects/ro-login-reveal", "{datadir}/kwin/effects/ro-login-reveal"),
     Entry("platform/icons/ro-icons", "{datadir}/icons/ro-icons"),
     Entry("platform/cursor/ro-cursor", "{datadir}/icons/ro-cursor"),
-    # Fedora Firefox sistem tercihlerini /etc/firefox/pref altından okur (mimariden bağımsız)
-    Entry("platform/firefox/ro-theme.js", "{sysconfdir}/firefox/pref/ro-theme.js", config=True, local=False),
+    # Firefox varsayılan tercihleri kendi browser/defaults/preferences dizininden okur; /etc/firefox/pref
+    # Firefox 159'da okunmuyor (10 Aralık 2026, koyu temada kaydırıcı rengiyle denendi).
+    Entry("platform/firefox/ro-theme.js", "{libdir}/firefox/browser/defaults/preferences/ro-theme.js", local=False),
     Entry("platform/grub/ro", "{datadir}/grub/themes/ro", local=False),
     Entry("platform/plymouth/ro-theme", "{datadir}/plymouth/themes/ro-theme", local=False),
     Entry("platform/plasmalogin/20-ro-theme.conf", "{prefix}/lib/plasmalogin/plasmalogin.conf.d/20-ro-theme.conf",
@@ -102,7 +103,7 @@ INSTALL: tuple[Entry, ...] = (
     Entry("tools/rotheme/bin/check-plasma-runtime", "{libexecdir}/ro-theme/check-plasma-runtime", mode=0o755,
           local=False),
     *(Entry(f"platform/plasma/defaults/xdg/{name}", f"{{sysconfdir}}/xdg/{name}", config=True, local=False)
-      for name in ("kdeglobals", "kcmfonts", "breezerc", "plasmarc", "ksplashrc", "kscreenlockerrc", "klaunchrc", "kwinrc")),
+      for name in ("kdeglobals", "kcmfonts", "breezerc", "plasmarc", "ksplashrc", "kscreenlockerrc", "klaunchrc", "kcminputrc", "kwinrc")),
 )
 
 # system-preview: yalnız bu üç bileşen sistem önizlemesi olarak kurulur (/etc/xdg'ye dokunulmaz).
@@ -127,7 +128,7 @@ LICENSE_FILES = ("LICENSE", "LICENSES/CC-BY-SA-4.0.txt", "LICENSES/ASSETS.md")
 DOC_FILES = ("README.md",)
 
 # --- /etc/xdg: dosyalar ve sıfırlama aracının kullanıcıdan sileceği anahtarlar ---
-XDG_FILES = ("kdeglobals", "kcmfonts", "breezerc", "plasmarc", "ksplashrc", "kscreenlockerrc", "klaunchrc", "kwinrc")
+XDG_FILES = ("kdeglobals", "kcmfonts", "breezerc", "plasmarc", "ksplashrc", "kscreenlockerrc", "klaunchrc", "kcminputrc", "kwinrc")
 
 # smoke: canlı oturum denemesinden önce yedeklenen kullanıcı ayarları.
 SMOKE_CONFIG_FILES = ("plasma-org.kde.plasma.desktop-appletsrc", *XDG_FILES)
