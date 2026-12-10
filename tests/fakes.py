@@ -26,8 +26,8 @@ Theme=org.ro.{mode}
 WallpaperPlugin=org.kde.image
 
 [kscreenlockerrc][Greeter][Wallpaper][org.kde.image][General]
-Image=file:///usr/share/plasma/look-and-feel/org.ro.{mode}/contents/lockscreen/assets/login.jpg
-PreviewImage=file:///usr/share/plasma/look-and-feel/org.ro.{mode}/contents/lockscreen/assets/login.jpg
+Image=file:///usr/share/wallpapers/RoDark/
+PreviewImage=file:///usr/share/wallpapers/RoDark/
 Blur=false
 
 [kwinrc][org.kde.kdecoration2]
@@ -67,7 +67,6 @@ def make_source(root: Path) -> Path:
         write(base / "contents/defaults",
               DEFAULTS.format(theme=theme, mode=mode, icons=manifest.ICON_THEME[mode]))
         write(base / "contents/layouts/org.kde.plasma.desktop-layout.js", "// düzen\n")
-        write(base / "contents/lockscreen/assets/login.jpg", b"login")
         for dtheme in (f"platform/plasma/desktoptheme/{theme}",):
             write(root / dtheme / "metadata.json", "{}\n")
             write(root / dtheme / "plasmarc", "[Theme]\nname=default\n")

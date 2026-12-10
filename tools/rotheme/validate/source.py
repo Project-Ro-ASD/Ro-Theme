@@ -765,7 +765,7 @@ def _(ctx):
 @check("VAL-GLO-01", "plasma", "global tema paket varlığı")
 def _(ctx):
     required = ("metadata.json", "contents/defaults", "contents/splash/Splash.qml", "contents/splash/login.jpg",
-                "contents/splash/wallpaper-blur.jpg", "contents/lockscreen/assets/login.jpg",
+                "contents/splash/wallpaper-blur.jpg",
                 "contents/previews/preview.png", "contents/previews/fullscreenpreview.jpg")
     errors = []
     for mode in ("light", "dark"):
@@ -1019,7 +1019,7 @@ def _(ctx):
             errors.append("XDG kscreenlockerrc: WallpaperPlugin=org.kde.image olmalı")
         if (values.get("Blur") or "").lower() != "false":
             errors.append("XDG kscreenlockerrc: Blur=false olmalı")
-        image = "/usr/share/plasma/look-and-feel/org.ro.dark/contents/lockscreen/assets/login.jpg"
+        image = "/usr/share/wallpapers/RoDark/"
         if values.get("Image") != f"file://{image}":
             errors.append(f"XDG kscreenlockerrc: Image=file://{image} olmalı")
     breeze, error = read_kconfig(ctx.root / manifest.XDG_DIR / "breezerc")

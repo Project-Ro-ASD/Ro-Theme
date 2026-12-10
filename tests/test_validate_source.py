@@ -96,7 +96,7 @@ def xdg(fonts) -> dict[str, str]:
               "menuFont": ("menu", "Noto Sans")}
     roles = "".join(f"{key}={tok.font_string(fonts[role])}\n"
                     for key, (role, family) in fedora.items() if fonts[role]["family"] != family)
-    image = "file:///usr/share/plasma/look-and-feel/org.ro.dark/contents/lockscreen/assets/login.jpg"
+    image = "file:///usr/share/wallpapers/RoDark/"
     return {
         "kdeglobals": KConfig.parse(
             "[General]\nXftAntialias=true\nXftHintStyle=hintslight\nXftSubPixel=rgb\n" + roles + "\n"
@@ -185,7 +185,7 @@ def build_source(root: Path):
     for mode in ("light", "dark"):
         look = root / manifest.look_dir(mode)
         for rel in ("contents/defaults", "contents/splash/login.jpg", "contents/splash/wallpaper-blur.jpg",
-                    "contents/lockscreen/assets/login.jpg", "contents/previews/preview.png",
+                    "contents/previews/preview.png",
                     "contents/previews/fullscreenpreview.jpg"):
             write_bytes(look / rel, b"")
         write(look / "contents/defaults", defaults(mode, fonts))
