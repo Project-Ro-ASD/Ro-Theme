@@ -1,0 +1,14 @@
+# Ro-ASD system defaults. Generated from core/tokens by ./ro generate.
+# Packaged as %config(noreplace); user settings in ~/.config always take precedence.
+
+[FeedbackStyle]
+BusyCursor=true
+TaskbarButton=true
+
+[BusyCursorSettings]
+Bouncing=false
+Blinking=false
+Timeout=5
+
+[TaskbarButtonSettings]
+Timeout=5

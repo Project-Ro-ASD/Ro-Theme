@@ -25,7 +25,8 @@ AURORAE_LIBRARY = "org.kde.kwin.aurorae.v2"
 ICON_THEME = {"light": "ro-icons-light", "dark": "ro-icons"}
 # ICO-08: icon caches built by %posttrans and owned as %ghost
 ICON_CACHES = tuple(f"/usr/share/icons/{name}/icon-theme.cache" for name in ("ro-icons", "ro-icons-light"))
-CURSOR_THEME = "breeze_cursors"
+# CUR-04: dark Ro uses the light Breeze cursor for contrast; light Ro keeps the dark cursor.
+CURSOR_THEME = {"light": "breeze_cursors", "dark": "Breeze_Light"}
 PLYMOUTH_THEME = "ro-theme"
 KWIN_EFFECT = "ro-login-reveal"
 STAMP_DIR = "/var/lib/ro-theme"
@@ -100,7 +101,7 @@ INSTALL: tuple[Entry, ...] = (
     Entry("tools/rotheme/bin/check-plasma-runtime", "{libexecdir}/ro-theme/check-plasma-runtime", mode=0o755,
           local=False),
     *(Entry(f"platform/plasma/defaults/xdg/{name}", f"{{sysconfdir}}/xdg/{name}", config=True, local=False)
-      for name in ("kdeglobals", "kcmfonts", "breezerc", "plasmarc", "ksplashrc", "kscreenlockerrc", "kwinrc")),
+      for name in ("kdeglobals", "kcmfonts", "breezerc", "plasmarc", "ksplashrc", "kscreenlockerrc", "klaunchrc", "kwinrc")),
 )
 
 # system-preview: yalnız bu üç bileşen sistem önizlemesi olarak kurulur (/etc/xdg'ye dokunulmaz).
@@ -125,7 +126,7 @@ LICENSE_FILES = ("LICENSE", "LICENSES/CC-BY-SA-4.0.txt", "LICENSES/ASSETS.md")
 DOC_FILES = ("README.md",)
 
 # --- /etc/xdg: dosyalar ve sıfırlama aracının kullanıcıdan sileceği anahtarlar ---
-XDG_FILES = ("kdeglobals", "kcmfonts", "breezerc", "plasmarc", "ksplashrc", "kscreenlockerrc", "kwinrc")
+XDG_FILES = ("kdeglobals", "kcmfonts", "breezerc", "plasmarc", "ksplashrc", "kscreenlockerrc", "klaunchrc", "kwinrc")
 
 # smoke: canlı oturum denemesinden önce yedeklenen kullanıcı ayarları.
 SMOKE_CONFIG_FILES = ("plasma-org.kde.plasma.desktop-appletsrc", *XDG_FILES)

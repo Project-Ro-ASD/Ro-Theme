@@ -16,7 +16,7 @@ class XdgTest(unittest.TestCase):
         return KConfig.parse(self.files[f"platform/plasma/defaults/xdg/{name}"].decode())
 
     def test_yedi_dosya_uretilir(self):
-        self.assertEqual(len(self.files), 7)
+        self.assertEqual(len(self.files), len(manifest.XDG_FILES))
         self.assertEqual({p.rsplit("/", 1)[-1] for p in self.files}, set(manifest.XDG_FILES))
 
     def test_kdeglobals_kde_grubunda_colorscheme_yok(self):
@@ -28,12 +28,19 @@ class XdgTest(unittest.TestCase):
         cfg = self.cfg("kwinrc")
         self.assertEqual(cfg.groups["[Plugins]"], {"ro-login-revealEnabled": "true"})
 
+    def test_klaunchrc_sade_baslatma_geri_bildirimi(self):
+        cfg = self.cfg("klaunchrc")
+        self.assertEqual(cfg.groups["[FeedbackStyle]"], {"BusyCursor": "true", "TaskbarButton": "true"})
+        self.assertEqual(cfg.groups["[BusyCursorSettings]"],
+                         {"Bouncing": "false", "Blinking": "false", "Timeout": "5"})
+        self.assertEqual(cfg.groups["[TaskbarButtonSettings]"], {"Timeout": "5"})
+
     def test_breezerc_animasyon_suresi(self):
         cfg = self.cfg("breezerc")
         self.assertEqual(cfg.get("[Style]", "AnimationsDuration"), str(self.t.motion.fastMs))
 
     def test_depodaki_xdg_dosyalari_bayt_bayt_ayni(self):
-        for name in ("kcmfonts", "breezerc", "plasmarc", "ksplashrc", "kwinrc"):
+        for name in ("kcmfonts", "breezerc", "plasmarc", "ksplashrc", "klaunchrc", "kwinrc"):
             path = f"platform/plasma/defaults/xdg/{name}"
             self.assertEqual(self.files[path], (ROOT / path).read_bytes(), path)
 

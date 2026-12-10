@@ -34,6 +34,19 @@ class LookAndFeelTest(unittest.TestCase):
         self.assertEqual(self.defaults("dark").get("[kdeglobals][Icons]", "Theme"), "ro-icons")
         self.assertEqual(self.defaults("light").get("[kdeglobals][Icons]", "Theme"), "ro-icons-light")
 
+    def test_imlec_ve_baslatma_geri_bildirimi(self):
+        for theme in ("light", "dark"):
+            cfg = self.defaults(theme)
+            expected_cursor = "breeze_cursors" if theme == "light" else "Breeze_Light"
+            self.assertEqual(cfg.get("[kcminputrc][Mouse]", "cursorTheme"), expected_cursor)
+            self.assertEqual(cfg.get("[kcminputrc][Mouse]", "cursorSize"), "24")
+            self.assertEqual(cfg.get("[klaunchrc][FeedbackStyle]", "BusyCursor"), "true")
+            self.assertEqual(cfg.get("[klaunchrc][FeedbackStyle]", "TaskbarButton"), "true")
+            self.assertEqual(cfg.get("[klaunchrc][BusyCursorSettings]", "Bouncing"), "false")
+            self.assertEqual(cfg.get("[klaunchrc][BusyCursorSettings]", "Blinking"), "false")
+            self.assertEqual(cfg.get("[klaunchrc][BusyCursorSettings]", "Timeout"), "5")
+            self.assertEqual(cfg.get("[klaunchrc][TaskbarButtonSettings]", "Timeout"), "5")
+
     def test_metadata_kimlik_ve_surum(self):
         for theme in ("light", "dark"):
             data = self.metadata(theme)
