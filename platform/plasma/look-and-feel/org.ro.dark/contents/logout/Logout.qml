@@ -45,6 +45,7 @@ Item {
         root.suspendRequested(4);
     }
 
+    // OUT-04: kullanıcı kararı A — Plasma'nın 30 saniyelik güvenlik payı.
     property real timeout: 30
     property real remainingTime: root.timeout
 
@@ -105,6 +106,31 @@ Item {
         // renklerini koru. Renkler tema tarafından sağlanır.
         color: "black"
         opacity: 0.88
+    }
+
+    // OUT-04: kalan süreyi metne ek olarak ince bir yayla göster.
+    Canvas {
+        id: countdownArc
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: column.y - height * 0.35
+        width: 72
+        height: 72
+        visible: countDownTimer.running
+        z: 1
+        property real progress: root.timeout > 0 ? root.remainingTime / root.timeout : 0
+
+        onProgressChanged: requestPaint()
+        onPaint: {
+            const context = getContext("2d");
+            context.reset();
+            context.strokeStyle = Kirigami.Theme.highlightColor;
+            context.lineWidth = 2;
+            context.beginPath();
+            context.arc(width / 2, height / 2, width / 2 - 3,
+                        -Math.PI / 2,
+                        -Math.PI / 2 + (Math.PI * 2 * Math.max(0, Math.min(1, progress))));
+            context.stroke();
+        }
     }
     MouseArea {
         anchors.fill: parent

@@ -27,6 +27,9 @@ class LogoutScreenSourceTest(unittest.TestCase):
         self.assertIn('shortcut: "Escape"', qml)
         self.assertIn("AutoTriggerTimer.addCancelAutoTriggerCallback", qml)
         self.assertIn("root.cancelRequested()", qml)
+        self.assertIn("property real timeout: 30", qml)
+        self.assertIn("Canvas", qml)
+        self.assertIn("countdownArc", qml)
 
     def test_buttons_are_keyboard_and_screen_reader_friendly(self):
         button = (LOOK_AND_FEEL / "org.ro.dark/contents/logout/LogoutButton.qml").read_text()
