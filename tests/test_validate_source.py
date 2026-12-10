@@ -113,7 +113,7 @@ def xdg(fonts) -> dict[str, str]:
                       "[TaskbarButtonSettings]\nTimeout=5\n"),
         "kwinrc": ("[org.kde.kdecoration2]\n"
                    f"library={manifest.AURORAE_LIBRARY}\ntheme=__aurorae__svg__RoDark\n"
-                   "ButtonsOnLeft=M\nButtonsOnRight=IAX\n\n[Plugins]\nro-login-revealEnabled=true\n"),
+                   "ButtonsOnLeft=\nButtonsOnRight=IAX\n\n[Plugins]\nro-login-revealEnabled=true\n"),
     }
 
 
