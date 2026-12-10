@@ -909,7 +909,7 @@ def _(ctx):
         else:
             xdg[name] = cfg
     exceptions = {"kdeglobals": {"ColorScheme", "Theme"}, "kwinrc": {"theme"},
-                  "plasmarc": {"name"}, "ksplashrc": {"Theme"}}
+                  "plasmarc": {"name"}, "ksplashrc": {"Theme"}, "kcminputrc": {"cursorTheme"}}
     errors = []
     for mode in ("light", "dark"):
         path = ctx.root / manifest.look_dir(mode) / "contents/defaults"
