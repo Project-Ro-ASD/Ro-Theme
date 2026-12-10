@@ -1,0 +1,6 @@
+# Ro-ASD system defaults. Generated from core/tokens by ./ro generate.
+# Packaged as %config(noreplace); user settings in ~/.config always take precedence.
+
+[Mouse]
+cursorTheme=Breeze_Light
+cursorSize=24

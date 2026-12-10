@@ -108,6 +108,7 @@ def xdg(fonts) -> dict[str, str]:
         "kscreenlockerrc": ("[Greeter]\nWallpaperPlugin=org.kde.image\n\n"
                             "[Greeter][Wallpaper][org.kde.image][General]\n"
                             f"Image={image}\nPreviewImage={image}\nBlur=false\n"),
+        "kcminputrc": "[Mouse]\ncursorTheme=Breeze_Light\ncursorSize=24\n",
         "klaunchrc": ("[FeedbackStyle]\nBusyCursor=true\nTaskbarButton=true\n\n"
                       "[BusyCursorSettings]\nBouncing=false\nBlinking=false\nTimeout=5\n\n"
                       "[TaskbarButtonSettings]\nTimeout=5\n"),
