@@ -55,7 +55,8 @@ def _simple(groups: dict[str, dict[str, str]]) -> KConfig:
 
 def outputs(ctx) -> dict[str, str]:
     t = ctx.tokens
-    lock = f"file://{manifest.DIRS['datadir']}/plasma/look-and-feel/{manifest.THEMES['dark'][1]}/contents/lockscreen/assets/login.jpg"
+    # LCK-02 A: kilit ekranı masaüstünün koyu duvar kâğıdı paketi; Plasma ekrana uygun boyutu seçer.
+    lock = f"file://{manifest.DIRS['datadir']}/wallpapers/{manifest.THEMES['dark'][0]}/"
     files = {
         "kdeglobals": _kdeglobals(t),
         "kcmfonts": _simple({"[General]": {"forceFontDPI": str(t.fonts.forceFontDPI)}}),
