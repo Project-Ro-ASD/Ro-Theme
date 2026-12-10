@@ -14,8 +14,13 @@ def _scheme(c: Group, dark: bool) -> str:
     base = [c.surfaceAlt if dark else c.text, c.negative, c.positive, c.neutral,
             c.accent, c.visited, mix(c.accent, c.positive, .5),
             c.textSecondary if dark else c.surfaceAlt]
-    intense = [mix(x, fg if dark else bg, .35) for x in base]
-    faint = [mix(x, bg, .4) for x in base]
+    # mix(a, b, k) a'nın k kadarını alır. Parlak renkler %35 yazı rengine kayar: koyuda açılır,
+    # açıkta koyulaşır (beyaz zeminde solup okunmaz olmasın). Soluk renkler %40 zemine kayar.
+    intense = [mix(x, fg, .65) for x in base]
+    if not dark:
+        # Açıkta parlak siyah gri, parlak beyaz zeminin kendisidir.
+        intense[0], intense[7] = c.textSecondary, bg
+    faint = [mix(x, bg, .6) for x in base]
     lines = ["[Background]", f"Color={rgb(bg)}", "", "[BackgroundIntense]", f"Color={rgb(bg)}", "",
              "[Foreground]", f"Color={rgb(fg)}", "", "[ForegroundIntense]", f"Color={rgb(fg)}", "",
              "[General]", f"Description=Ro {'Dark' if dark else 'Light'}", "Opacity=1", "Blur=false", ""]

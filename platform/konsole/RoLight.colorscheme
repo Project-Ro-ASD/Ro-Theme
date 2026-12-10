@@ -40,49 +40,49 @@ Color=39,104,116
 Color=231,232,235
 
 [Color0Intense]
-Color=181,182,182
+Color=93,95,101
 
 [Color1Intense]
-Color=228,179,176
+Color=131,40,36
 
 [Color2Intense]
-Color=176,207,189
+Color=35,92,60
 
 [Color3Intense]
-Color=214,197,166
+Color=105,74,16
 
 [Color4Intense]
-Color=183,197,224
+Color=46,74,124
 
 [Color5Intense]
-Color=203,193,231
+Color=85,67,138
 
 [Color6Intense]
-Color=179,202,206
+Color=40,83,92
 
 [Color7Intense]
-Color=247,247,248
+Color=255,255,255
 
 [Color0Faint]
-Color=170,171,172
+Color=128,129,130
 
 [Color1Faint]
-Color=225,168,165
+Color=209,125,120
 
 [Color2Faint]
-Color=165,200,180
+Color=120,173,142
 
 [Color3Faint]
-Color=208,189,153
+Color=185,156,102
 
 [Color4Faint]
-Color=172,189,219
+Color=131,155,202
 
 [Color5Faint]
-Color=196,185,228
+Color=166,149,214
 
 [Color6Faint]
-Color=169,195,199
+Color=125,164,172
 
 [Color7Faint]
-Color=245,246,247
+Color=241,241,243
