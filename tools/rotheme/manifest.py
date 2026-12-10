@@ -86,8 +86,9 @@ INSTALL: tuple[Entry, ...] = (
     Entry("platform/kwin/effects/ro-login-reveal", "{datadir}/kwin/effects/ro-login-reveal"),
     Entry("platform/icons/ro-icons", "{datadir}/icons/ro-icons"),
     Entry("platform/cursor/ro-cursor", "{datadir}/icons/ro-cursor"),
-    # Fedora Firefox sistem tercihlerini /etc/firefox/pref altından okur (mimariden bağımsız)
-    Entry("platform/firefox/ro-theme.js", "{sysconfdir}/firefox/pref/ro-theme.js", config=True, local=False),
+    # Firefox varsayılan tercihleri kendi browser/defaults/preferences dizininden okur; /etc/firefox/pref
+    # Firefox 159'da okunmuyor (10 Aralık 2026, koyu temada kaydırıcı rengiyle denendi).
+    Entry("platform/firefox/ro-theme.js", "{libdir}/firefox/browser/defaults/preferences/ro-theme.js", local=False),
     Entry("platform/grub/ro", "{datadir}/grub/themes/ro", local=False),
     Entry("platform/plymouth/ro-theme", "{datadir}/plymouth/themes/ro-theme", local=False),
     Entry("platform/plasmalogin/20-ro-theme.conf", "{prefix}/lib/plasmalogin/plasmalogin.conf.d/20-ro-theme.conf",
