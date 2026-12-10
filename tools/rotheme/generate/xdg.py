@@ -4,6 +4,7 @@ from __future__ import annotations
 from .. import manifest
 from ..kconfig import KConfig
 from ..tokens import font_string
+from . import konsole
 from .colors import scheme
 
 HEADER = [
@@ -78,6 +79,13 @@ def outputs(ctx) -> dict[str, str]:
             "[FeedbackStyle]": {"BusyCursor": "true", "TaskbarButton": "true"},
             "[BusyCursorSettings]": {"Bouncing": "false", "Blinking": "false", "Timeout": "5"},
             "[TaskbarButtonSettings]": {"Timeout": "5"},
+        }),
+        # TRM-05/06 B: Konsole Ro profiliyle açılır ve sistemin açık/koyu temasını izler.
+        "konsolerc": _simple({
+            "[Desktop Entry]": {"DefaultProfile": "RoDark.profile"},
+            "[LightDarkTheme]": {"SyncProfileWithSystemTheme": "true",
+                                 "DarkThemeProfile": konsole.PROFILE_NAMES["RoDark"],
+                                 "LightThemeProfile": konsole.PROFILE_NAMES["RoLight"]},
         }),
         "kwinrc": _simple({
             "[org.kde.kdecoration2]": {

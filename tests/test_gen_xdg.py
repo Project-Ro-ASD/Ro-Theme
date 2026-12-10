@@ -35,12 +35,18 @@ class XdgTest(unittest.TestCase):
                          {"Bouncing": "false", "Blinking": "false", "Timeout": "5"})
         self.assertEqual(cfg.groups["[TaskbarButtonSettings]"], {"Timeout": "5"})
 
+    def test_konsolerc_ro_profili_ve_acik_koyu_esitleme(self):
+        cfg = self.cfg("konsolerc")
+        self.assertEqual(cfg.groups["[Desktop Entry]"], {"DefaultProfile": "RoDark.profile"})
+        self.assertEqual(cfg.groups["[LightDarkTheme]"], {"SyncProfileWithSystemTheme": "true",
+                                                          "DarkThemeProfile": "Ro Koyu", "LightThemeProfile": "Ro Açık"})
+
     def test_breezerc_animasyon_suresi(self):
         cfg = self.cfg("breezerc")
         self.assertEqual(cfg.get("[Style]", "AnimationsDuration"), str(self.t.motion.fastMs))
 
     def test_depodaki_xdg_dosyalari_bayt_bayt_ayni(self):
-        for name in ("kcmfonts", "breezerc", "plasmarc", "ksplashrc", "klaunchrc", "kwinrc"):
+        for name in ("kcmfonts", "breezerc", "plasmarc", "ksplashrc", "klaunchrc", "konsolerc", "kwinrc"):
             path = f"platform/plasma/defaults/xdg/{name}"
             self.assertEqual(self.files[path], (ROOT / path).read_bytes(), path)
 

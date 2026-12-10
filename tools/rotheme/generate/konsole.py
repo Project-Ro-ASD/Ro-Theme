@@ -50,23 +50,29 @@ def _scheme(c: Group, dark: bool) -> str:
 
 
 # TRM-04/05: blok imleç, ön plan rengi; yazı tipi sistemin eş aralıklı yazı tipi (FNT-02) olduğu için yazılmaz.
-# Profil yalnız kurulur, varsayılan yapılmaz (varsayılan seçimi ekip kararı).
-PROFILE = """[Appearance]
-ColorScheme=RoDark
+# TRM-06 B: iki profil, şema dışında aynı (Konsole geçişte profilin tamamını uygular).
+# Varsayılan ve sistemle eşitleme /etc/xdg/konsolerc'de (TRM-05, xdg.py).
+PROFILE_NAMES = {"RoDark": "Ro Koyu", "RoLight": "Ro Açık"}
+
+
+def _profile(scheme: str) -> str:
+    return f"""[Appearance]
+ColorScheme={scheme}
 
 [Cursor Options]
 CursorShape=0
 UseCustomCursorColor=false
 
 [General]
-Name=Ro
+Name={PROFILE_NAMES[scheme]}
 Parent=FALLBACK/
 """
 
 
 def outputs(ctx) -> dict[str, str]:
     return {
-        "platform/konsole/Ro.profile": PROFILE,
+        "platform/konsole/RoDark.profile": _profile("RoDark"),
+        "platform/konsole/RoLight.profile": _profile("RoLight"),
         "platform/konsole/RoLight.colorscheme": _scheme(ctx.tokens.light, False),
         "platform/konsole/RoDark.colorscheme": _scheme(ctx.tokens.dark, True),
     }
