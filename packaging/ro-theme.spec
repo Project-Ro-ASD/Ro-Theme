@@ -1,5 +1,5 @@
 Name:           ro-theme
-Version:        2.0.4
+Version:        2.0.5
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -128,6 +128,26 @@ exit 0
 %doc README.md
 
 %changelog
+* Thu Dec 10 2026 Project Ro-ASD <contact@roasd.org> - 2.0.5-1
+- Rebased onto Fedora 44 Plasma 6.8.3 and KConfig 6.32.0
+- Fonts: Inter for the whole interface (FNT-01 B); monospace stays Noto Sans Mono
+- Icons: accent-coloured folders (ICO-05 B), 13 file-type category icons with the
+  system MIME types linked to them, monochrome Ro power and session icons for the
+  logout screen and power menus (OUT-01 A+), icon caches owned by the package
+- Cursors: Breeze_Light in the dark theme and breeze_cursors in the light theme
+  at 24 px; new users get the dark theme's cursor through /etc/xdg/kcminputrc;
+  plain launch feedback
+- Konsole: RoDark and RoLight colour schemes from the tokens (cyan at 190°,
+  readable black on dark), "Ro Koyu" and "Ro Açık" profiles for Konsole's
+  light/dark profile switch
+- Panel: Ro Control Center next to the system tray when ro-widgets is installed
+- Lock screen: the RoDark wallpaper package instead of a separate image (LCK-02 A)
+- Window title bar: no window menu button on the left (WD-16)
+- Firefox: the accent colour preference is installed where Firefox reads it
+  (browser/defaults/preferences); sliders and progress bars are no longer dark
+  navy in the dark theme
+- QML: RoNavButton honours its display mode; filled style the same in dark and light
+
 * Mon Nov 30 2026 Project Ro-ASD <contact@roasd.org> - 2.0.4-1
 - org.ro.theme: DawnScene dawn scene for the setup wizard (hills, sun and moon,
   stars, birds, progress, finale), RoGreeting multilingual greeting that starts
