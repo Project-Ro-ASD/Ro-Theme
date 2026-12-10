@@ -1,10 +1,10 @@
 [Appearance]
-ColorScheme=RoDark
+ColorScheme=RoLight
 
 [Cursor Options]
 CursorShape=0
 UseCustomCursorColor=false
 
 [General]
-Name=Ro
+Name=Ro Açık
 Parent=FALLBACK/

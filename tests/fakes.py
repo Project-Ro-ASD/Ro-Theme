@@ -73,7 +73,8 @@ def make_source(root: Path) -> Path:
             write(root / dtheme / "widgets/background.svg", "<svg/>\n")
         write(root / "platform/plasma/color-schemes" / f"{theme}.colors", "[General]\nName=" + theme + "\n")
         write(root / "platform/konsole" / f"{theme}.colorscheme", "[General]\nDescription=" + theme + "\n")
-        write(root / "platform/konsole/Ro.profile", "[General]\nName=Ro\n")
+        write(root / "platform/konsole/RoDark.profile", "[General]\nName=Ro Koyu\n")
+        write(root / "platform/konsole/RoLight.profile", "[General]\nName=Ro Açık\n")
         write(root / "platform/kwin/aurorae" / theme / "metadata.desktop", "[Desktop Entry]\nName=" + theme + "\n")
         write(root / "platform/kwin/aurorae" / theme / "decoration.svg", "<svg/>\n")
         wbase = root / "assets/wallpapers" / theme
