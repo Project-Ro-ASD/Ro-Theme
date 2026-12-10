@@ -135,6 +135,7 @@ def expected_paths(root: Path = ROOT) -> tuple[set[str], set[str]]:
         files.add(f"/usr/share/doc/{manifest.PACKAGE}/{name}")
     dirs.add(manifest.STAMP_DIR)
     files.add(f"{manifest.STAMP_DIR}/plymouth.sha256")   # %ghost
+    files.update(manifest.ICON_CACHES)                   # %ghost, ICO-08
     return files, dirs
 
 

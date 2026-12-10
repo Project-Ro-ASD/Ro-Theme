@@ -18,7 +18,7 @@ Uyarı (--uyari-hata ile hata sayılır):
 İstisna: gerçek bir rengi göstermesi gereken satıra (renk körlüğü önizlemesi, renk seçici adayları) ya da hemen
 üstündeki satıra "ro-tema: izin <sebep>" yorumu yazılır. Sebepsiz izin kabul edilmez.
 
-Rehber: Ro-Theme reposu, docs/uygulama-rehberi/.
+Rehber: Ro-Theme-Docs reposu, docs/uygulama-rehberi/.
 """
 import argparse
 import re

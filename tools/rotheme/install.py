@@ -169,6 +169,8 @@ def _write_record(path: Path, files: set[Path], dirs: set[Path], config: set[Pat
         stamp = manifest.STAMP_DIR
         rows.append((stamp, f"%dir {stamp}"))
         rows.append((stamp + "/plymouth.sha256", f"%ghost {stamp}/plymouth.sha256"))
+        for cache in manifest.ICON_CACHES:   # ICO-08: built in %posttrans
+            rows.append((cache, f"%ghost {cache}"))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(line for _, line in sorted(rows)) + "\n", encoding="utf-8")
 
