@@ -152,6 +152,22 @@ PANEL = {
                        "org.mozilla.firefox.desktop", "systemsettings.desktop"),
     "tray_items": ("org.kde.plasma.networkmanagement", "org.kde.plasma.bluetooth", "org.kde.plasma.volume",
                    "org.kde.plasma.notifications", "org.kde.plasma.battery"),
+    # Ro Control Center kuruluysa tepsinin yanına gelir (TEP-06, 2026-12-08). Karşıladığı öğeler KDE
+    # tepsisinde kapatılır; uygulama simgeleri ve Ro karşılığı olmayanlar kalır (TEP-15).
+    "control_center": "org.ro.controlcenter",
+    "cc_tray_known": ("org.kde.kdeconnect", "org.kde.kscreen", "org.kde.plasma.battery",
+                      "org.kde.plasma.bluetooth", "org.kde.plasma.brightness", "org.kde.plasma.cameraindicator",
+                      "org.kde.plasma.clipboard", "org.kde.plasma.devicenotifier", "org.kde.plasma.dwellclicker",
+                      "org.kde.plasma.keyboardindicator", "org.kde.plasma.keyboardlayout",
+                      "org.kde.plasma.manage-inputmethod", "org.kde.plasma.mediacontroller",
+                      "org.kde.plasma.networkmanagement", "org.kde.plasma.notifications",
+                      "org.kde.plasma.printmanager", "org.kde.plasma.vault", "org.kde.plasma.volume",
+                      "org.kde.plasma.weather"),
+    "cc_tray_enabled": ("org.kde.plasma.notifications", "org.kde.plasma.mediacontroller",
+                        "org.kde.plasma.printmanager", "org.kde.plasma.keyboardindicator",
+                        "org.kde.plasma.cameraindicator", "org.kde.plasma.dwellclicker", "org.kde.plasma.weather"),
+    # Bildirim balonlarını KDE'nin bildirim öğesi çizer: yüklü kalır, simgesi gizlenir.
+    "cc_tray_hidden": ("org.kde.plasma.notifications",),
     "peek": "org.kde.plasma.showdesktop",          # saatin sağında
     "peek_icon": "show-desktop",
 }

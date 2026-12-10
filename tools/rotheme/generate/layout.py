@@ -23,6 +23,8 @@ def _panel(t) -> str:
     launcher, fallback = p["launcher"]
     tasks = ",".join(f"applications:{d}" for d in p["task_launchers"])
     tray = ",".join(p["tray_items"])
+    cc = p["control_center"]
+    cc_known, cc_enabled, cc_hidden = (",".join(p[k]) for k in ("cc_tray_known", "cc_tray_enabled", "cc_tray_hidden"))
     clock = t.fonts.panelClock
     height = t.spacing.panelHeight
     peek, peek_icon = p["peek"], p["peek_icon"]
@@ -58,12 +60,25 @@ if (tasks) {{
 
 safeAdd(bar, "org.kde.plasma.panelspacer");
 
+var controlCenter = knownWidgetTypes.indexOf("{cc}") !== -1;
 var tray = safeAdd(bar, "org.kde.plasma.systemtray");
 if (tray) {{
     tray.currentConfigGroup = ["General"];
-    tray.writeConfig("shownItems", "{tray}");
+    if (controlCenter) {{
+        // Ağ, ses, pil… Ro Control Center'da; KDE tepsisinde yalnız uygulama simgeleri ve Ro karşılığı olmayanlar.
+        // Bilinen sayılan ama açık listesinde olmayan öğeyi KDE kendiliğinden açmaz.
+        tray.writeConfig("knownItems", "{cc_known}");
+        tray.writeConfig("extraItems", "{cc_enabled}");
+        tray.writeConfig("hiddenItems", "{cc_hidden}");
+    }} else {{
+        tray.writeConfig("shownItems", "{tray}");
+    }}
     tray.writeConfig("reverseIconOrder", "true");
     tray.writeConfig("scaleIconsToFit", "false");
+}}
+
+if (controlCenter) {{
+    safeAdd(bar, "{cc}");
 }}
 
 var clock = safeAdd(bar, "org.kde.plasma.digitalclock");

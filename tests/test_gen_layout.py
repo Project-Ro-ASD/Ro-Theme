@@ -49,3 +49,30 @@ class LayoutTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ControlCenterTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        ctx = generate.Context(tokens.load(ROOT), ROOT)
+        cls.text = generate.collect(ctx, ("layout",))[
+            f"platform/plasma/layout-templates/{manifest.LAYOUT_TEMPLATE}/contents/layout.js"].decode()
+
+    def test_kuruluysa_eklenir_yoksa_kde_tepsisi_eskisi_gibi(self):
+        self.assertIn('knownWidgetTypes.indexOf("org.ro.controlcenter")', self.text)
+        self.assertIn('safeAdd(bar, "org.ro.controlcenter")', self.text)
+        self.assertIn('writeConfig("shownItems"', self.text)   # Control Center yoksa
+
+    def test_karsiladigi_ogeler_kde_tepsisinde_kapali(self):
+        p = manifest.PANEL
+        enabled = set(p["cc_tray_enabled"])
+        self.assertTrue(enabled <= set(p["cc_tray_known"]))
+        for item in ("org.kde.plasma.networkmanagement", "org.kde.plasma.volume", "org.kde.plasma.battery",
+                     "org.kde.plasma.clipboard", "org.kde.plasma.bluetooth"):
+            self.assertIn(item, p["cc_tray_known"])
+            self.assertNotIn(item, enabled)
+
+    def test_bildirim_ogesi_yuklu_ama_gizli(self):
+        # Balonları KDE'nin bildirim öğesi çizer; kapatılırsa bildirim görünmez.
+        self.assertIn("org.kde.plasma.notifications", manifest.PANEL["cc_tray_enabled"])
+        self.assertIn("org.kde.plasma.notifications", manifest.PANEL["cc_tray_hidden"])
