@@ -1,5 +1,5 @@
 Name:           ro-theme
-Version:        2.0.5
+Version:        2.0.6
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -128,6 +128,12 @@ exit 0
 %doc README.md
 
 %changelog
+* Fri Dec 11 2026 Project Ro-ASD <contact@roasd.org> - 2.0.6-1
+- Icons: folder-downloads for the Downloads place in Dolphin and file dialogs;
+  it used to fall back to Papirus and disappeared on the selected row
+- Shell: /etc/profile.d/ro-prompt.sh turns Fedora's green command prompt cyan
+  (TRM-08 G); root, NO_COLOR and a user's own prompt colour are left alone
+
 * Thu Dec 10 2026 Project Ro-ASD <contact@roasd.org> - 2.0.5-1
 - Rebased onto Fedora 44 Plasma 6.8.3 and KConfig 6.32.0
 - Fonts: Inter for the whole interface (FNT-01 B); monospace stays Noto Sans Mono
