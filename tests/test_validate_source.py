@@ -179,6 +179,7 @@ def build_source(root: Path):
     shutil.copytree(ROOT / "platform/kwin/effects/ro-login-reveal",
                     root / "platform/kwin/effects/ro-login-reveal")
     shutil.copytree(ROOT / "platform/grub/ro", root / manifest.GRUB_DIR)
+    shutil.copytree(ROOT / "platform/konsole", root / "platform/konsole")
     copy(root, manifest.FIREFOX_FILE)
 
     for mode in ("light", "dark"):
@@ -364,6 +365,15 @@ class SourceChecksTest(unittest.TestCase):
         (icons / "mimetypes/16/escape.svg").symlink_to(self.root / "outside.svg")
         messages = [r.message for r in self.results("VAL-AST-05") if r.status == "FAIL"]
         self.assertTrue(any("tema dışına" in m for m in messages), messages)
+
+    def test_terminal_pale_bright_colour_failure(self):
+        # Beyaz zeminde solgun parlak kırmızı (eski üretimdeki gibi) okunmaz sayılmalı.
+        path = self.root / "platform/konsole/RoLight.colorscheme"
+        text = path.read_text(encoding="utf-8")
+        text = re.sub(r"(\[Color1Intense\]\nColor=)[0-9,]+", r"\g<1>228,179,176", text)
+        path.write_text(text, encoding="utf-8")
+        messages = [r.message for r in self.results("VAL-TRM-01") if r.status == "FAIL"]
+        self.assertTrue(any("RoLight Color1Intense" in m for m in messages), messages)
 
     def test_freshness_failure(self):
         with mock.patch("rotheme.generate.collect", return_value={"dist/qml/RoTokens.qml": b"farkli"}):
