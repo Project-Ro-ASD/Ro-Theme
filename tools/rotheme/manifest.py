@@ -61,6 +61,9 @@ class Entry:
 INSTALL: tuple[Entry, ...] = (
     Entry("platform/plasma/color-schemes/RoLight.colors", "{datadir}/color-schemes/RoLight.colors"),
     Entry("platform/plasma/color-schemes/RoDark.colors", "{datadir}/color-schemes/RoDark.colors"),
+    Entry("platform/konsole/RoLight.colorscheme", "{datadir}/konsole/RoLight.colorscheme"),
+    Entry("platform/konsole/RoDark.colorscheme", "{datadir}/konsole/RoDark.colorscheme"),
+    Entry("platform/konsole/Ro.profile", "{datadir}/konsole/Ro.profile"),
     Entry("platform/plasma/desktoptheme/RoLight", "{datadir}/plasma/desktoptheme/RoLight"),
     Entry("platform/plasma/desktoptheme/RoDark", "{datadir}/plasma/desktoptheme/RoDark"),
     Entry("platform/plasma/look-and-feel/org.ro.light", "{datadir}/plasma/look-and-feel/org.ro.light"),
