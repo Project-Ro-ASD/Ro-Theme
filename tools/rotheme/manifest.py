@@ -90,6 +90,8 @@ INSTALL: tuple[Entry, ...] = (
     # Firefox varsayılan tercihleri kendi browser/defaults/preferences dizininden okur; /etc/firefox/pref
     # Firefox 159'da okunmuyor (10 Aralık 2026, koyu temada kaydırıcı rengiyle denendi).
     Entry("platform/firefox/ro-theme.js", "{libdir}/firefox/browser/defaults/preferences/ro-theme.js", local=False),
+    # TRM-08 G: bash-color-prompt'ın yeşil istemini camgöbeği yapar (profile.d'de ondan sonra okunur)
+    Entry("platform/shell/ro-prompt.sh", "{sysconfdir}/profile.d/ro-prompt.sh", config=True, local=False),
     Entry("platform/grub/ro", "{datadir}/grub/themes/ro", local=False),
     Entry("platform/plymouth/ro-theme", "{datadir}/plymouth/themes/ro-theme", local=False),
     Entry("platform/plasmalogin/20-ro-theme.conf", "{prefix}/lib/plasmalogin/plasmalogin.conf.d/20-ro-theme.conf",
@@ -387,6 +389,7 @@ SYSTEM_FILES = (
     "{bindir}/ro-theme-diagnose",
     "{libexecdir}/ro-theme/apply-dark-defaults",
     "{libexecdir}/ro-theme/check-plasma-runtime",
+    "{sysconfdir}/profile.d/ro-prompt.sh",
     *(f"{{sysconfdir}}/xdg/{name}" for name in XDG_FILES),
 )
 

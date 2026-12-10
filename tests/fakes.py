@@ -98,6 +98,7 @@ def make_source(root: Path) -> Path:
     write(root / "platform/kwin/effects/ro-login-reveal/metadata.json", "{}\n")
     write(root / "platform/kwin/effects/ro-login-reveal/contents/code/main.js", "//\n")
     write(root / "platform/firefox/ro-theme.js", "//\n")
+    write(root / "platform/shell/ro-prompt.sh", "#\n")
     write(root / "platform/grub/ro/theme.txt", "title-text: Ro\n")
     write(root / "platform/plymouth/ro-theme/ro-theme.plymouth", "[Plymouth Theme]\nName=Ro\n")
     write(root / "platform/plasmalogin/20-ro-theme.conf", "[Greeter]\nWallpaperPlugin=org.kde.image\n")
