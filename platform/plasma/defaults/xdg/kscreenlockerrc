@@ -5,6 +5,6 @@
 WallpaperPlugin=org.kde.image
 
 [Greeter][Wallpaper][org.kde.image][General]
-Image=file:///usr/share/plasma/look-and-feel/org.ro.dark/contents/lockscreen/assets/login.jpg
-PreviewImage=file:///usr/share/plasma/look-and-feel/org.ro.dark/contents/lockscreen/assets/login.jpg
+Image=file:///usr/share/wallpapers/RoDark/
+PreviewImage=file:///usr/share/wallpapers/RoDark/
 Blur=false
