@@ -85,7 +85,8 @@ def outputs(ctx) -> dict[str, str]:
             "[org.kde.kdecoration2]": {
                 "library": manifest.AURORAE_LIBRARY,
                 "theme": manifest.aurorae_theme("dark"),
-                "ButtonsOnLeft": "M",
+                # WD-16 (10 Aralık): sol boş; pencere menüsü başlığa sağ tıkla ya da Alt+F3 ile açılır.
+                "ButtonsOnLeft": "",
                 "ButtonsOnRight": "IAX",
             },
             "[Plugins]": {f"{manifest.KWIN_EFFECT}Enabled": "true"},

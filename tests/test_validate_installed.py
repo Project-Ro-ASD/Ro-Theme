@@ -23,7 +23,7 @@ XDG_TEXT = {
     "kscreenlockerrc": "[Greeter]\nWallpaperPlugin=org.kde.image\n",
     "kcminputrc": "[Mouse]\ncursorTheme=Breeze_Light\ncursorSize=24\n",
     "klaunchrc": "[FeedbackStyle]\nBusyCursor=true\nTaskbarButton=true\n\n[BusyCursorSettings]\nBouncing=false\nBlinking=false\nTimeout=5\n\n[TaskbarButtonSettings]\nTimeout=5\n",
-    "kwinrc": "[org.kde.kdecoration2]\nButtonsOnLeft=M\n",
+    "kwinrc": "[org.kde.kdecoration2]\nButtonsOnLeft=\n",
 }
 
 

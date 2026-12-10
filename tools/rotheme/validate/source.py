@@ -1008,8 +1008,8 @@ def _(ctx):
     else:
         if kwin.get("[org.kde.kdecoration2]", "ButtonsOnRight") != "IAX":
             errors.append("XDG kwinrc: ButtonsOnRight=IAX olmalı")
-        if kwin.get("[org.kde.kdecoration2]", "ButtonsOnLeft") != "M":
-            errors.append("XDG kwinrc: ButtonsOnLeft=M olmalı")
+        if kwin.get("[org.kde.kdecoration2]", "ButtonsOnLeft") != "":
+            errors.append("XDG kwinrc: ButtonsOnLeft boş olmalı")
     lock, error = read_kconfig(ctx.root / manifest.XDG_DIR / "kscreenlockerrc")
     if error:
         errors.append(error)
