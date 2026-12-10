@@ -34,7 +34,7 @@ Color=48,89,166
 Color=107,79,187
 
 [Color6]
-Color=39,104,116
+Color=42,129,146
 
 [Color7]
 Color=231,232,235
@@ -58,7 +58,7 @@ Color=46,74,124
 Color=85,67,138
 
 [Color6Intense]
-Color=40,83,92
+Color=42,100,111
 
 [Color7Intense]
 Color=255,255,255
@@ -82,7 +82,7 @@ Color=131,155,202
 Color=166,149,214
 
 [Color6Faint]
-Color=125,164,172
+Color=127,179,190
 
 [Color7Faint]
 Color=241,241,243

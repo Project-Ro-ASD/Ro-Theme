@@ -1292,7 +1292,7 @@ def _(ctx):
 
 @check("VAL-TRM-01", "terminal", "Konsole şemalarının kontrastı")
 def _(ctx):
-    # TRM-02: metin zeminde >= 7; renk 1-6 ve parlak sürümleri >= 4.5.
+    # TRM-02: metin zeminde >= 7; renk 1-6 ve parlak sürümleri >= 4.5; koyuda siyah >= 2.
     errors = []
     for name in ("RoLight", "RoDark"):
         path = ctx.root / "platform/konsole" / f"{name}.colorscheme"
@@ -1307,6 +1307,9 @@ def _(ctx):
             elif line.startswith("Color=") and section:
                 colors[section] = "#" + "".join(f"{int(v):02X}" for v in line[6:].split(","))
         _check_ratio(errors, f"{name} Foreground", colors.get("Foreground"), colors.get("Background"), 7)
+        # Siyah zeminle karışmasın (koyuda zemin vurgusu olarak görünür kalsın).
+        if name == "RoDark":
+            _check_ratio(errors, f"{name} Color0", colors.get("Color0"), colors.get("Background"), 2)
         for i in range(1, 7):
             for suffix in ("", "Intense"):
                 key = f"Color{i}{suffix}"
