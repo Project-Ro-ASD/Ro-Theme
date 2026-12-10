@@ -101,7 +101,7 @@ INSTALL: tuple[Entry, ...] = (
     Entry("tools/rotheme/bin/check-plasma-runtime", "{libexecdir}/ro-theme/check-plasma-runtime", mode=0o755,
           local=False),
     *(Entry(f"platform/plasma/defaults/xdg/{name}", f"{{sysconfdir}}/xdg/{name}", config=True, local=False)
-      for name in ("kdeglobals", "kcmfonts", "breezerc", "plasmarc", "ksplashrc", "kscreenlockerrc", "klaunchrc", "kwinrc")),
+      for name in ("kdeglobals", "kcmfonts", "breezerc", "plasmarc", "ksplashrc", "kscreenlockerrc", "klaunchrc", "kcminputrc", "kwinrc")),
 )
 
 # system-preview: yalnız bu üç bileşen sistem önizlemesi olarak kurulur (/etc/xdg'ye dokunulmaz).
@@ -126,7 +126,7 @@ LICENSE_FILES = ("LICENSE", "LICENSES/CC-BY-SA-4.0.txt", "LICENSES/ASSETS.md")
 DOC_FILES = ("README.md",)
 
 # --- /etc/xdg: dosyalar ve sıfırlama aracının kullanıcıdan sileceği anahtarlar ---
-XDG_FILES = ("kdeglobals", "kcmfonts", "breezerc", "plasmarc", "ksplashrc", "kscreenlockerrc", "klaunchrc", "kwinrc")
+XDG_FILES = ("kdeglobals", "kcmfonts", "breezerc", "plasmarc", "ksplashrc", "kscreenlockerrc", "klaunchrc", "kcminputrc", "kwinrc")
 
 # smoke: canlı oturum denemesinden önce yedeklenen kullanıcı ayarları.
 SMOKE_CONFIG_FILES = ("plasma-org.kde.plasma.desktop-appletsrc", *XDG_FILES)
