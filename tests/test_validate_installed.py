@@ -22,7 +22,6 @@ XDG_TEXT = {
     "ksplashrc": "[KSplash]\nEngine=KSplashQML\nTheme=org.ro.dark\n",
     "kscreenlockerrc": "[Greeter]\nWallpaperPlugin=org.kde.image\n",
     "klaunchrc": "[FeedbackStyle]\nBusyCursor=true\nTaskbarButton=true\n\n[BusyCursorSettings]\nBouncing=false\nBlinking=false\nTimeout=5\n\n[TaskbarButtonSettings]\nTimeout=5\n",
-    "konsolerc": "[Desktop Entry]\nDefaultProfile=RoDark.profile\n\n[LightDarkTheme]\nSyncProfileWithSystemTheme=true\nDarkThemeProfile=Ro Koyu\nLightThemeProfile=Ro Açık\n",
     "kwinrc": "[org.kde.kdecoration2]\nButtonsOnLeft=M\n",
 }
 

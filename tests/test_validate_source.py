@@ -108,7 +108,6 @@ def xdg(fonts) -> dict[str, str]:
         "kscreenlockerrc": ("[Greeter]\nWallpaperPlugin=org.kde.image\n\n"
                             "[Greeter][Wallpaper][org.kde.image][General]\n"
                             f"Image={image}\nPreviewImage={image}\nBlur=false\n"),
-        "konsolerc": "[Desktop Entry]\nDefaultProfile=RoDark.profile\n\n[LightDarkTheme]\nSyncProfileWithSystemTheme=true\nDarkThemeProfile=Ro Koyu\nLightThemeProfile=Ro Açık\n",
         "klaunchrc": ("[FeedbackStyle]\nBusyCursor=true\nTaskbarButton=true\n\n"
                       "[BusyCursorSettings]\nBouncing=false\nBlinking=false\nTimeout=5\n\n"
                       "[TaskbarButtonSettings]\nTimeout=5\n"),
