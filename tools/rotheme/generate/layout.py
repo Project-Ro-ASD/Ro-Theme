@@ -100,6 +100,8 @@ if (clock) {{
     clock.writeConfig("autoFontAndSize", "false");
     clock.writeConfig("fontFamily", "{clock_family}");
     clock.writeConfig("fontSize", "{clock_size}");
+    // 2 = her dilde 24 saat (0 = 12 saat, 1 = dile göre; en_US'de 12 saat çıkıyordu).
+    clock.writeConfig("use24hFormat", "2");
 }}
 
 // Masaüstüne göz at: saatin sağında. Simgesi açıkça verilir; ro-icons'taki klasör biçimli
@@ -211,7 +213,7 @@ def _panel_update_script(t) -> str:
     p = manifest.PANEL
     clock_family, clock_size = _clock_font(t)
     cc = p["control_center"]
-    return f"""// Ro: mevcut panellere Inter saat yazı tipini ve KDE sistem tepsisini ekler (her kullanıcıda bir kez çalışır).
+    return f"""// Ro: mevcut panellerde saati Inter ve 24 saate geçirir, KDE sistem tepsisini ekler (her kullanıcıda bir kez çalışır).
 // Otomatik üretilir (core/tokens + manifest.PANEL); elle düzenlenmez.
 var ps = panels();
 for (var i = 0; i < ps.length; i++) {{
@@ -230,6 +232,10 @@ for (var i = 0; i < ps.length; i++) {{
             clock.writeConfig("autoFontAndSize", "false");
             clock.writeConfig("fontFamily", "{clock_family}");
             clock.writeConfig("fontSize", "{clock_size}");
+        }}
+        // 24 saat: kullanıcı 12 saati kendisi seçtiyse (0) dokunulmaz.
+        if (String(clock.readConfig("use24hFormat", "1")) === "1") {{
+            clock.writeConfig("use24hFormat", "2");
         }}
     }}
 

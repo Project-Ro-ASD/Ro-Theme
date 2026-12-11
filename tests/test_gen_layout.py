@@ -97,6 +97,10 @@ class PanelUpdateScriptTest(unittest.TestCase):
         self.assertIn('clock.writeConfig("fontFamily", "Inter SemiBold")', self.text)
         self.assertIn('clock.writeConfig("fontSize", "13")', self.text)
 
+    def test_saat_24_saate_gecer(self):
+        self.assertIn('String(clock.readConfig("use24hFormat", "1")) === "1"', self.text)
+        self.assertIn('clock.writeConfig("use24hFormat", "2")', self.text)
+
     def test_tepsi_yalniz_yoksa_eklenir(self):
         self.assertIn('panel.widgets("org.kde.plasma.systemtray")', self.text)
         self.assertIn("trays.length > 0", self.text)
