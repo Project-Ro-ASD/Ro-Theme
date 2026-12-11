@@ -1,8 +1,8 @@
 [Background]
-Color=30,31,33
+Color=21,22,24
 
 [BackgroundIntense]
-Color=30,31,33
+Color=21,22,24
 
 [Foreground]
 Color=237,238,240
@@ -16,7 +16,7 @@ Opacity=1
 Blur=false
 
 [Color0]
-Color=82,83,85
+Color=75,76,78
 
 [Color1]
 Color=255,138,128
@@ -40,7 +40,7 @@ Color=125,214,232
 Color=180,181,185
 
 [Color0Intense]
-Color=136,137,139
+Color=132,133,135
 
 [Color1Intense]
 Color=249,173,167
@@ -64,25 +64,25 @@ Color=164,222,235
 Color=200,201,204
 
 [Color0Faint]
-Color=61,62,64
+Color=53,54,56
 
 [Color1Faint]
-Color=165,95,90
+Color=161,92,86
 
 [Color2Faint]
-Color=77,134,96
+Color=73,131,92
 
 [Color3Faint]
-Color=157,128,60
+Color=154,125,56
 
 [Color4Faint]
-Color=87,110,152
+Color=83,106,149
 
 [Color5Faint]
-Color=119,107,166
+Color=116,103,163
 
 [Color6Faint]
-Color=87,141,152
+Color=83,137,149
 
 [Color7Faint]
-Color=120,121,124
+Color=116,117,121

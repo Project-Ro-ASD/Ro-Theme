@@ -42,5 +42,34 @@ class ColorsTest(unittest.TestCase):
         self.assertFalse([rel for rel in self.files if "/desktoptheme/" in rel])
 
 
+class KonsoleTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.ctx = generate.Context(tokens.load(ROOT), ROOT)
+        cls.t = cls.ctx.tokens
+        cls.files = generate.collect(cls.ctx, ("konsole",))
+
+    def sections(self, theme):
+        text = self.files[f"platform/konsole/{theme}.colorscheme"].decode()
+        values, section = {}, None
+        for line in text.splitlines():
+            if line.startswith("["):
+                section = line.strip("[]")
+            elif line.startswith("Color=") and section:
+                values[section] = line[6:]
+        return values
+
+    def test_koyu_zemin_terminal_tokenindan(self):
+        values = self.sections("RoDark")
+        self.assertEqual(values["Background"], rgb(self.t.dark.terminalBg))
+        self.assertEqual(values["BackgroundIntense"], rgb(self.t.dark.terminalBg))
+        self.assertEqual(rgb(self.t.dark.terminalBg), "21,22,24")
+
+    def test_acik_zemin_degismez(self):
+        values = self.sections("RoLight")
+        self.assertEqual(values["Background"], rgb(self.t.light.surface))
+        self.assertEqual(values["BackgroundIntense"], rgb(self.t.light.surface))
+
+
 if __name__ == "__main__":
     unittest.main()
