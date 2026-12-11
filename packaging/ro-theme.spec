@@ -30,6 +30,7 @@ Requires:       rsms-inter-fonts
 
 Recommends:     ro-widgets
 Recommends:     ro-style
+Recommends:     ro-plasma-notifications
 
 %description
 Ro Desktop için KDE Plasma masaüstü teması, renk şemaları, pencere
