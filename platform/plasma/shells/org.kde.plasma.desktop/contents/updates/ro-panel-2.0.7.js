@@ -1,4 +1,4 @@
-// Ro: mevcut panellerde saati Inter ve 24 saate geçirir, KDE sistem tepsisini ekler (her kullanıcıda bir kez çalışır).
+// Ro: mevcut panellerde saati Inter ve 24 saate geçirir, KDE sistem tepsisini ekler; Ro bildirimleri kuruluysa tepside onu kullanır (her kullanıcıda bir kez çalışır).
 // Otomatik üretilir (core/tokens + manifest.PANEL); elle düzenlenmez.
 var ps = panels();
 for (var i = 0; i < ps.length; i++) {
@@ -48,9 +48,38 @@ for (var i = 0; i < ps.length; i++) {
         }
     }
 
-    // Tepsi yoksa ekle; varsa kullanıcının kendi düzenine dokunma.
+    // Tepsi varsa kullanıcının kendi düzenine dokunma; yalnız Ro bildirimleri kuruluysa
+    // bildirim öğesini Ro bildirimlerine çevir (KDE kimliği bilinenlerde kalır).
     var trays = panel.widgets("org.kde.plasma.systemtray");
     if (trays.length > 0) {
+        if (knownWidgetTypes.indexOf("org.ro.notifications") !== -1) {
+            var existingTray = trays[0];
+            existingTray.currentConfigGroup = ["General"];
+            var trayKeys = ["extraItems", "hiddenItems", "shownItems", "knownItems"];
+            for (var t = 0; t < trayKeys.length; t++) {
+                var trayKey = trayKeys[t];
+                var trayValue = String(existingTray.readConfig(trayKey, ""));
+                if (trayValue === "") {
+                    continue;
+                }
+                if (trayKey === "knownItems") {
+                    // KDE bildirim kimliği de bilinenlerde kalsın; Ro kimliği de eklensin.
+                    if (trayValue.indexOf("org.kde.plasma.notifications") === -1) {
+                        trayValue = trayValue + ",org.kde.plasma.notifications";
+                    }
+                    if (trayValue.indexOf("org.ro.notifications") === -1) {
+                        trayValue = trayValue + ",org.ro.notifications";
+                    }
+                } else {
+                    trayValue = trayValue.replace(/org\.kde\.plasma\.notifications/g, "org.ro.notifications");
+                }
+                // Aynı öğe iki kez yazılmasın (tepsi yeni eklentiyi kendisi de ekleyebiliyor).
+                trayValue = trayValue.split(",").filter(function (item, at, all) {
+                    return item !== "" && all.indexOf(item) === at;
+                }).join(",");
+                existingTray.writeConfig(trayKey, trayValue);
+            }
+        }
         continue;
     }
     var controlCenter = knownWidgetTypes.indexOf("org.ro.controlcenter") !== -1;
@@ -60,14 +89,16 @@ for (var i = 0; i < ps.length; i++) {
         continue;
     }
     tray.currentConfigGroup = ["General"];
+    // Bildirim öğesi: Ro bildirimleri kuruluysa onu, yoksa KDE'ninkini kullan.
+    var notificationsId = knownWidgetTypes.indexOf("org.ro.notifications") !== -1 ? "org.ro.notifications" : "org.kde.plasma.notifications";
     if (controlCenter) {
         // Ağ, ses, pil… Ro Control Center'da; KDE tepsisinde yalnız uygulama simgeleri ve Ro karşılığı olmayanlar.
         // Bilinen sayılan ama açık listesinde olmayan öğeyi KDE kendiliğinden açmaz.
-        tray.writeConfig("knownItems", "org.kde.kdeconnect,org.kde.kscreen,org.kde.plasma.battery,org.kde.plasma.bluetooth,org.kde.plasma.brightness,org.kde.plasma.cameraindicator,org.kde.plasma.clipboard,org.kde.plasma.devicenotifier,org.kde.plasma.dwellclicker,org.kde.plasma.keyboardindicator,org.kde.plasma.keyboardlayout,org.kde.plasma.manage-inputmethod,org.kde.plasma.mediacontroller,org.kde.plasma.networkmanagement,org.kde.plasma.notifications,org.kde.plasma.printmanager,org.kde.plasma.vault,org.kde.plasma.volume,org.kde.plasma.weather");
-        tray.writeConfig("extraItems", "org.kde.plasma.notifications,org.kde.plasma.mediacontroller,org.kde.plasma.printmanager,org.kde.plasma.keyboardindicator,org.kde.plasma.cameraindicator,org.kde.plasma.dwellclicker,org.kde.plasma.weather");
-        tray.writeConfig("hiddenItems", "org.kde.plasma.notifications");
+        tray.writeConfig("knownItems", "org.kde.kdeconnect,org.kde.kscreen,org.kde.plasma.battery,org.kde.plasma.bluetooth,org.kde.plasma.brightness,org.kde.plasma.cameraindicator,org.kde.plasma.clipboard,org.kde.plasma.devicenotifier,org.kde.plasma.dwellclicker,org.kde.plasma.keyboardindicator,org.kde.plasma.keyboardlayout,org.kde.plasma.manage-inputmethod,org.kde.plasma.mediacontroller,org.kde.plasma.networkmanagement,org.kde.plasma.notifications,org.ro.notifications,org.kde.plasma.printmanager,org.kde.plasma.vault,org.kde.plasma.volume,org.kde.plasma.weather");
+        tray.writeConfig("extraItems", notificationsId + ",org.kde.plasma.mediacontroller,org.kde.plasma.printmanager,org.kde.plasma.keyboardindicator,org.kde.plasma.cameraindicator,org.kde.plasma.dwellclicker,org.kde.plasma.weather");
+        tray.writeConfig("hiddenItems", notificationsId);
     } else {
-        tray.writeConfig("shownItems", "org.kde.plasma.networkmanagement,org.kde.plasma.bluetooth,org.kde.plasma.volume,org.kde.plasma.notifications,org.kde.plasma.battery");
+        tray.writeConfig("shownItems", "org.kde.plasma.networkmanagement,org.kde.plasma.bluetooth,org.kde.plasma.volume," + notificationsId + ",org.kde.plasma.battery");
     }
     tray.writeConfig("reverseIconOrder", "true");
     tray.writeConfig("scaleIconsToFit", "false");
