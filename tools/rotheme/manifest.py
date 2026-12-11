@@ -73,6 +73,8 @@ INSTALL: tuple[Entry, ...] = (
     Entry("platform/plasma/layout-templates/org.ro.desktop", "{datadir}/plasma/layout-templates/org.ro.desktop"),
     Entry("platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-peek-desktop.js",
           "{datadir}/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-peek-desktop.js", local=False),
+    Entry("platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.7.js",
+          "{datadir}/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.7.js", local=False),
     Entry("dist/qml/RoTokens.qml", "{datadir}/ro-theme/qml/RoTokens.qml"),
     # org.ro.theme QML modülü (PSU-05): dizin ağaç olarak kopyalanır; mimariden bağımsız olduğu için Qt'nin qml dizinine değil buraya
     Entry("platform/qml/org/ro/theme", "{datadir}/ro-theme/qml/org/ro/theme"),

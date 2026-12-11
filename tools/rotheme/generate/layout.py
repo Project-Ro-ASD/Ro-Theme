@@ -18,14 +18,37 @@ SAFE_ADD = """function safeAdd(panel, id) {
 """
 
 
+def _tray_config(tray: str, control_center: str) -> str:
+    """Şablon ve güncelleme betiğinin paylaştığı KDE tepsi ayarları."""
+    p = manifest.PANEL
+    cc_known, cc_enabled, cc_hidden = (",".join(p[k]) for k in ("cc_tray_known", "cc_tray_enabled", "cc_tray_hidden"))
+    shown = ",".join(p["tray_items"])
+    return f"""    {tray}.currentConfigGroup = ["General"];
+    if ({control_center}) {{
+        // Ağ, ses, pil… Ro Control Center'da; KDE tepsisinde yalnız uygulama simgeleri ve Ro karşılığı olmayanlar.
+        // Bilinen sayılan ama açık listesinde olmayan öğeyi KDE kendiliğinden açmaz.
+        {tray}.writeConfig("knownItems", "{cc_known}");
+        {tray}.writeConfig("extraItems", "{cc_enabled}");
+        {tray}.writeConfig("hiddenItems", "{cc_hidden}");
+    }} else {{
+        {tray}.writeConfig("shownItems", "{shown}");
+    }}
+    {tray}.writeConfig("reverseIconOrder", "true");
+    {tray}.writeConfig("scaleIconsToFit", "false");
+"""
+
+
+def _clock_font(t) -> tuple[str, str]:
+    clock = t.fonts.panelClock
+    return f"{clock.family} {clock.styleName}", str(clock.pointSize)
+
+
 def _panel(t) -> str:
     p = manifest.PANEL
     launcher, fallback = p["launcher"]
     tasks = ",".join(f"applications:{d}" for d in p["task_launchers"])
-    tray = ",".join(p["tray_items"])
     cc = p["control_center"]
-    cc_known, cc_enabled, cc_hidden = (",".join(p[k]) for k in ("cc_tray_known", "cc_tray_enabled", "cc_tray_hidden"))
-    clock = t.fonts.panelClock
+    clock_family, clock_size = _clock_font(t)
     height = t.spacing.panelHeight
     peek, peek_icon = p["peek"], p["peek_icon"]
     return f"""
@@ -63,19 +86,7 @@ safeAdd(bar, "org.kde.plasma.panelspacer");
 var controlCenter = knownWidgetTypes.indexOf("{cc}") !== -1;
 var tray = safeAdd(bar, "org.kde.plasma.systemtray");
 if (tray) {{
-    tray.currentConfigGroup = ["General"];
-    if (controlCenter) {{
-        // Ağ, ses, pil… Ro Control Center'da; KDE tepsisinde yalnız uygulama simgeleri ve Ro karşılığı olmayanlar.
-        // Bilinen sayılan ama açık listesinde olmayan öğeyi KDE kendiliğinden açmaz.
-        tray.writeConfig("knownItems", "{cc_known}");
-        tray.writeConfig("extraItems", "{cc_enabled}");
-        tray.writeConfig("hiddenItems", "{cc_hidden}");
-    }} else {{
-        tray.writeConfig("shownItems", "{tray}");
-    }}
-    tray.writeConfig("reverseIconOrder", "true");
-    tray.writeConfig("scaleIconsToFit", "false");
-}}
+{_tray_config("tray", "controlCenter")}}}
 
 if (controlCenter) {{
     safeAdd(bar, "{cc}");
@@ -87,8 +98,8 @@ if (clock) {{
     clock.writeConfig("showDate", "false");
     clock.writeConfig("showSeconds", "false");
     clock.writeConfig("autoFontAndSize", "false");
-    clock.writeConfig("fontFamily", "{clock.family} {clock.styleName}");
-    clock.writeConfig("fontSize", "{clock.pointSize}");
+    clock.writeConfig("fontFamily", "{clock_family}");
+    clock.writeConfig("fontSize", "{clock_size}");
 }}
 
 // Masaüstüne göz at: saatin sağında. Simgesi açıkça verilir; ro-icons'taki klasör biçimli
@@ -139,6 +150,7 @@ def outputs(ctx) -> dict[str, str]:
         out[f"platform/plasma/look-and-feel/{look}/contents/layouts/org.kde.plasma.desktop-layout.js"] = \
             _script(t, theme)
     out[UPDATE_SCRIPT] = _update_script()
+    out[PANEL_UPDATE_SCRIPT] = _panel_update_script(t)
     out[f"platform/plasma/layout-templates/{manifest.LAYOUT_TEMPLATE}/metadata.json"] = json.dumps({
         "KPlugin": {
             "Authors": [{"Name": manifest.VENDOR}],
@@ -161,6 +173,7 @@ def outputs(ctx) -> dict[str, str]:
 
 
 UPDATE_SCRIPT = "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-peek-desktop.js"
+PANEL_UPDATE_SCRIPT = "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.7.js"
 
 
 def _update_script() -> str:
@@ -188,6 +201,62 @@ for (var i = 0; i < ps.length; i++) {{
         if (icon === "" || icon === "user-desktop-symbolic" || icon === "user-desktop") {{
             peek.writeConfig("icon", "{p['peek_icon']}");
         }}
+    }}
+}}
+"""
+
+
+def _panel_update_script(t) -> str:
+    """Mevcut panellere saat yazı tipini ve KDE sistem tepsisini ekler (her kullanıcıda bir kez)."""
+    p = manifest.PANEL
+    clock_family, clock_size = _clock_font(t)
+    cc = p["control_center"]
+    return f"""// Ro: mevcut panellere Inter saat yazı tipini ve KDE sistem tepsisini ekler (her kullanıcıda bir kez çalışır).
+// Otomatik üretilir (core/tokens + manifest.PANEL); elle düzenlenmez.
+var ps = panels();
+for (var i = 0; i < ps.length; i++) {{
+    var panel = ps[i];
+    var clocks = panel.widgets("org.kde.plasma.digitalclock");
+    if (clocks.length === 0) {{
+        continue;
+    }}
+
+    // Saat: yalnız eski varsayılan yazı tipindeyse Inter SemiBold 13'e geçir.
+    for (var c = 0; c < clocks.length; c++) {{
+        var clock = clocks[c];
+        clock.currentConfigGroup = ["Appearance"];
+        var fontFamily = clock.readConfig("fontFamily", "");
+        if (fontFamily === "" || fontFamily === "Noto Sans SemiBold" || fontFamily === "Noto Sans") {{
+            clock.writeConfig("autoFontAndSize", "false");
+            clock.writeConfig("fontFamily", "{clock_family}");
+            clock.writeConfig("fontSize", "{clock_size}");
+        }}
+    }}
+
+    // Tepsi yoksa ekle; varsa kullanıcının kendi düzenine dokunma.
+    var trays = panel.widgets("org.kde.plasma.systemtray");
+    if (trays.length > 0) {{
+        continue;
+    }}
+    var controlCenter = knownWidgetTypes.indexOf("{cc}") !== -1;
+    var tray = null;
+    try {{ tray = panel.addWidget("org.kde.plasma.systemtray"); }} catch (e) {{ print("Ro: tepsi eklenemedi: " + e); }}
+    if (!tray) {{
+        continue;
+    }}
+{_tray_config("tray", "controlCenter")}
+    // Tepsiyi Control Center'ın (yoksa saatin) yerine koy; o ve sonrası bir sağa kayar.
+    // AppletOrder yazılmaz: Plasma kapanırken çalışan panelin sırasını üstüne yazıyor.
+    var target = -1;
+    var ids = panel.widgetIds;
+    for (var k = 0; k < ids.length; k++) {{
+        var w = panel.widgetById(ids[k]);
+        if (w.type === "{cc}" || (target === -1 && w.type === "org.kde.plasma.digitalclock")) {{
+            target = w.index;
+        }}
+    }}
+    if (target >= 0) {{
+        tray.index = target;
     }}
 }}
 """
