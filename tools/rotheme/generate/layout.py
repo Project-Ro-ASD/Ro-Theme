@@ -18,20 +18,65 @@ SAFE_ADD = """function safeAdd(panel, id) {
 """
 
 
+def _tray_items(items: tuple[str, ...], keep_both: bool = False) -> str:
+    """Tepsi öğelerini JS ifadesine çevirir; bildirim öğesi çalışma zamanında seçilir."""
+    p = manifest.PANEL
+    kde_notifications = "org.kde.plasma.notifications"
+    ro_notifications = p["notifications"]
+    if keep_both:
+        # KDE kimliği de listede kalır: kurulu ama açık listesinde olmayan öğe kendiliğinden açılmaz.
+        listed = []
+        for item in items:
+            listed.append(item)
+            if item == kde_notifications and ro_notifications not in items:
+                listed.append(ro_notifications)
+        return '"' + ",".join(listed) + '"'
+
+    # Bildirim öğesini notificationsId'ye böl; virgülleri komşu parçalara ekle.
+    segments: list[tuple[str, str]] = []
+    literal: list[str] = []
+    for item in items:
+        if item == kde_notifications:
+            if literal:
+                segments.append(("lit", ",".join(literal)))
+                literal = []
+            segments.append(("var", ""))
+        else:
+            literal.append(item)
+    if literal:
+        segments.append(("lit", ",".join(literal)))
+
+    parts = []
+    for index, (kind, text) in enumerate(segments):
+        if kind == "var":
+            parts.append("notificationsId")
+            continue
+        if index > 0:
+            text = "," + text
+        if index + 1 < len(segments):
+            text = text + ","
+        parts.append('"' + text + '"')
+    return " + ".join(parts)
+
+
 def _tray_config(tray: str, control_center: str) -> str:
     """Şablon ve güncelleme betiğinin paylaştığı KDE tepsi ayarları."""
     p = manifest.PANEL
-    cc_known, cc_enabled, cc_hidden = (",".join(p[k]) for k in ("cc_tray_known", "cc_tray_enabled", "cc_tray_hidden"))
-    shown = ",".join(p["tray_items"])
+    cc_known = _tray_items(p["cc_tray_known"], keep_both=True)
+    cc_enabled = _tray_items(p["cc_tray_enabled"])
+    cc_hidden = _tray_items(p["cc_tray_hidden"])
+    shown = _tray_items(p["tray_items"])
     return f"""    {tray}.currentConfigGroup = ["General"];
+    // Bildirim öğesi: Ro bildirimleri kuruluysa onu, yoksa KDE'ninkini kullan.
+    var notificationsId = knownWidgetTypes.indexOf("{p['notifications']}") !== -1 ? "{p['notifications']}" : "org.kde.plasma.notifications";
     if ({control_center}) {{
         // Ağ, ses, pil… Ro Control Center'da; KDE tepsisinde yalnız uygulama simgeleri ve Ro karşılığı olmayanlar.
         // Bilinen sayılan ama açık listesinde olmayan öğeyi KDE kendiliğinden açmaz.
-        {tray}.writeConfig("knownItems", "{cc_known}");
-        {tray}.writeConfig("extraItems", "{cc_enabled}");
-        {tray}.writeConfig("hiddenItems", "{cc_hidden}");
+        {tray}.writeConfig("knownItems", {cc_known});
+        {tray}.writeConfig("extraItems", {cc_enabled});
+        {tray}.writeConfig("hiddenItems", {cc_hidden});
     }} else {{
-        {tray}.writeConfig("shownItems", "{shown}");
+        {tray}.writeConfig("shownItems", {shown});
     }}
     {tray}.writeConfig("reverseIconOrder", "true");
     {tray}.writeConfig("scaleIconsToFit", "false");
@@ -214,7 +259,8 @@ def _panel_update_script(t) -> str:
     p = manifest.PANEL
     clock_family, clock_size = _clock_font(t)
     cc = p["control_center"]
-    return f"""// Ro: mevcut panellerde saati Inter ve 24 saate geçirir, KDE sistem tepsisini ekler (her kullanıcıda bir kez çalışır).
+    notifications = p["notifications"]
+    return f"""// Ro: mevcut panellerde saati Inter ve 24 saate geçirir, KDE sistem tepsisini ekler; Ro bildirimleri kuruluysa tepside onu kullanır (her kullanıcıda bir kez çalışır).
 // Otomatik üretilir (core/tokens + manifest.PANEL); elle düzenlenmez.
 var ps = panels();
 for (var i = 0; i < ps.length; i++) {{
@@ -264,9 +310,38 @@ for (var i = 0; i < ps.length; i++) {{
         }}
     }}
 
-    // Tepsi yoksa ekle; varsa kullanıcının kendi düzenine dokunma.
+    // Tepsi varsa kullanıcının kendi düzenine dokunma; yalnız Ro bildirimleri kuruluysa
+    // bildirim öğesini Ro bildirimlerine çevir (KDE kimliği bilinenlerde kalır).
     var trays = panel.widgets("org.kde.plasma.systemtray");
     if (trays.length > 0) {{
+        if (knownWidgetTypes.indexOf("{notifications}") !== -1) {{
+            var existingTray = trays[0];
+            existingTray.currentConfigGroup = ["General"];
+            var trayKeys = ["extraItems", "hiddenItems", "shownItems", "knownItems"];
+            for (var t = 0; t < trayKeys.length; t++) {{
+                var trayKey = trayKeys[t];
+                var trayValue = String(existingTray.readConfig(trayKey, ""));
+                if (trayValue === "") {{
+                    continue;
+                }}
+                if (trayKey === "knownItems") {{
+                    // KDE bildirim kimliği de bilinenlerde kalsın; Ro kimliği de eklensin.
+                    if (trayValue.indexOf("org.kde.plasma.notifications") === -1) {{
+                        trayValue = trayValue + ",org.kde.plasma.notifications";
+                    }}
+                    if (trayValue.indexOf("{notifications}") === -1) {{
+                        trayValue = trayValue + ",{notifications}";
+                    }}
+                }} else {{
+                    trayValue = trayValue.replace(/org\\.kde\\.plasma\\.notifications/g, "{notifications}");
+                }}
+                // Aynı öğe iki kez yazılmasın (tepsi yeni eklentiyi kendisi de ekleyebiliyor).
+                trayValue = trayValue.split(",").filter(function (item, at, all) {{
+                    return item !== "" && all.indexOf(item) === at;
+                }}).join(",");
+                existingTray.writeConfig(trayKey, trayValue);
+            }}
+        }}
         continue;
     }}
     var controlCenter = knownWidgetTypes.indexOf("{cc}") !== -1;

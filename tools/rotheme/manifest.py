@@ -161,6 +161,7 @@ PANEL = {
     # Ro Control Center kuruluysa tepsinin yanına gelir (TEP-06, 2026-12-08). Karşıladığı öğeler KDE
     # tepsisinde kapatılır; uygulama simgeleri ve Ro karşılığı olmayanlar kalır (TEP-15).
     "control_center": "org.ro.controlcenter",
+    "notifications": "org.ro.notifications",
     "clock": "org.ro.clock",
     "cc_tray_known": ("org.kde.kdeconnect", "org.kde.kscreen", "org.kde.plasma.battery",
                       "org.kde.plasma.bluetooth", "org.kde.plasma.brightness", "org.kde.plasma.cameraindicator",

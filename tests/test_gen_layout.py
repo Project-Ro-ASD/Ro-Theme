@@ -114,12 +114,52 @@ class PanelUpdateScriptTest(unittest.TestCase):
 
     def test_tepsi_ayarlari_sablonla_ayni(self):
         def value(text, key):
-            match = re.search(rf'\.writeConfig\("{key}", "([^"]*)"\)', text)
+            match = re.search(rf'\.writeConfig\("{key}", (.+?)\);', text)
             self.assertIsNotNone(match, key)
             return match.group(1)
 
         for key in ("knownItems", "extraItems", "hiddenItems", "shownItems"):
             self.assertEqual(value(self.template, key), value(self.text, key))
+
+
+class NotificationsWidgetTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        ctx = generate.Context(tokens.load(ROOT), ROOT)
+        cls.files = generate.collect(ctx, ("layout",))
+        cls.template = cls.files[
+            f"platform/plasma/layout-templates/{manifest.LAYOUT_TEMPLATE}/contents/layout.js"].decode()
+        cls.path = "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.7.js"
+        cls.text = cls.files[cls.path].decode()
+
+    def test_bildirim_secimi_known_widget_types_ile_yapilir(self):
+        expected = ('var notificationsId = knownWidgetTypes.indexOf("org.ro.notifications") !== -1 '
+                    '? "org.ro.notifications" : "org.kde.plasma.notifications";')
+        for text in (self.template, self.text):
+            self.assertIn(expected, text)
+            self.assertNotIn('addWidget("org.ro.notifications")', text)
+            self.assertNotIn('safeAdd(bar, "org.ro.notifications")', text)
+
+    def test_bildirim_yoksa_kde_ogesine_duser(self):
+        # notificationsId her iki betikte de KDE bildirim öğesine düşebilmeli.
+        for text in (self.template, self.text):
+            self.assertIn('? "org.ro.notifications" : "org.kde.plasma.notifications"', text)
+
+    def test_bilinenlerde_iki_bildirim_kimligi_de_var(self):
+        for text in (self.template, self.text):
+            match = re.search(r'\.writeConfig\("knownItems", (.+?)\);', text)
+            self.assertIsNotNone(match)
+            self.assertIn("org.kde.plasma.notifications", match.group(1))
+            self.assertIn("org.ro.notifications", match.group(1))
+
+    def test_guncelleme_mevcut_tepside_bildirimleri_degistirir(self):
+        self.assertIn('var trayKeys = ["extraItems", "hiddenItems", "shownItems", "knownItems"];', self.text)
+        self.assertIn('existingTray.readConfig(trayKey, "")', self.text)
+        self.assertIn('existingTray.writeConfig(trayKey, trayValue)', self.text)
+        self.assertIn(
+            'trayValue.replace(/org\\.kde\\.plasma\\.notifications/g, "org.ro.notifications")', self.text)
+        self.assertIn('trayValue.indexOf("org.kde.plasma.notifications") === -1', self.text)
+        self.assertIn('trayValue.indexOf("org.ro.notifications") === -1', self.text)
 
 
 class ClockWidgetTest(unittest.TestCase):
