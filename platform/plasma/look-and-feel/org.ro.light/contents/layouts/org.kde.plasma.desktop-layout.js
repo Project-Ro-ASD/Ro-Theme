@@ -88,6 +88,8 @@ if (clock) {
     clock.writeConfig("autoFontAndSize", "false");
     clock.writeConfig("fontFamily", "Inter SemiBold");
     clock.writeConfig("fontSize", "13");
+    // 2 = her dilde 24 saat (0 = 12 saat, 1 = dile göre; en_US'de 12 saat çıkıyordu).
+    clock.writeConfig("use24hFormat", "2");
 }
 
 // Masaüstüne göz at: saatin sağında. Simgesi açıkça verilir; ro-icons'taki klasör biçimli

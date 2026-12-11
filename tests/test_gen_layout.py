@@ -1,3 +1,4 @@
+import re
 import unittest
 
 from tests.helpers import ROOT
@@ -19,7 +20,7 @@ class LayoutTest(unittest.TestCase):
         ]
 
     def test_uc_js_dosyasi_uretilir(self):
-        self.assertEqual(len([p for p in self.files if p.endswith(".js")]), 4)
+        self.assertEqual(len([p for p in self.files if p.endswith(".js")]), 5)
         upd = self.files["platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-peek-desktop.js"]
         upd = upd.decode() if isinstance(upd, bytes) else upd
         self.assertIn("org.kde.plasma.showdesktop", upd)
@@ -76,3 +77,46 @@ class ControlCenterTest(unittest.TestCase):
         # Balonları KDE'nin bildirim öğesi çizer; kapatılırsa bildirim görünmez.
         self.assertIn("org.kde.plasma.notifications", manifest.PANEL["cc_tray_enabled"])
         self.assertIn("org.kde.plasma.notifications", manifest.PANEL["cc_tray_hidden"])
+
+
+class PanelUpdateScriptTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        ctx = generate.Context(tokens.load(ROOT), ROOT)
+        cls.files = generate.collect(ctx, ("layout",))
+        cls.path = "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.7.js"
+        cls.text = cls.files[cls.path].decode()
+        cls.template = cls.files[
+            f"platform/plasma/layout-templates/{manifest.LAYOUT_TEMPLATE}/contents/layout.js"].decode()
+
+    def test_saat_yazitipi_eski_yazitipi_kontroluyle_gecer(self):
+        self.assertIn('clock.readConfig("fontFamily", "")', self.text)
+        for old in ('""', '"Noto Sans SemiBold"', '"Noto Sans"'):
+            self.assertIn(old, self.text)
+        self.assertIn('clock.writeConfig("autoFontAndSize", "false")', self.text)
+        self.assertIn('clock.writeConfig("fontFamily", "Inter SemiBold")', self.text)
+        self.assertIn('clock.writeConfig("fontSize", "13")', self.text)
+
+    def test_saat_24_saate_gecer(self):
+        self.assertIn('String(clock.readConfig("use24hFormat", "1")) === "1"', self.text)
+        self.assertIn('clock.writeConfig("use24hFormat", "2")', self.text)
+
+    def test_tepsi_yalniz_yoksa_eklenir(self):
+        self.assertIn('panel.widgets("org.kde.plasma.systemtray")', self.text)
+        self.assertIn("trays.length > 0", self.text)
+        self.assertIn('panel.addWidget("org.kde.plasma.systemtray")', self.text)
+        self.assertIn("catch (e)", self.text)
+
+    def test_tepsi_control_center_onune_tasinir(self):
+        self.assertIn('w.type === "org.ro.controlcenter"', self.text)
+        self.assertIn("tray.index = target;", self.text)
+        self.assertNotIn('writeConfig("AppletOrder"', self.text)
+
+    def test_tepsi_ayarlari_sablonla_ayni(self):
+        def value(text, key):
+            match = re.search(rf'\.writeConfig\("{key}", "([^"]*)"\)', text)
+            self.assertIsNotNone(match, key)
+            return match.group(1)
+
+        for key in ("knownItems", "extraItems", "hiddenItems", "shownItems"):
+            self.assertEqual(value(self.template, key), value(self.text, key))
