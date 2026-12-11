@@ -29,7 +29,7 @@ ForegroundNormal=255,255,255
 """
 
 SYSTEM_KWINRC = """[org.kde.kdecoration2]
-library=org.kde.kwin.aurorae.v2
+library=org.ro.kwin.aurorae
 theme=__aurorae__svg__RoDark
 [Plugins]
 ro-login-revealEnabled=true
@@ -54,7 +54,7 @@ X=1
 """
 
 USER_KWINRC = """[org.kde.kdecoration2]
-library=org.kde.kwin.aurorae.v2
+library=org.ro.kwin.aurorae
 theme=__aurorae__svg__RoDark
 [Plugins]
 ro-login-revealEnabled=true

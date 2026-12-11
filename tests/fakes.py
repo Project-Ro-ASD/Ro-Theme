@@ -31,7 +31,7 @@ PreviewImage=file:///usr/share/wallpapers/RoDark/
 Blur=false
 
 [kwinrc][org.kde.kdecoration2]
-library=org.kde.kwin.aurorae.v2
+library=org.ro.kwin.aurorae
 theme=__aurorae__svg__{theme}
 """
 
@@ -99,6 +99,8 @@ def make_source(root: Path) -> Path:
     write(root / "platform/kwin/effects/ro-login-reveal/contents/code/main.js", "//\n")
     write(root / "platform/firefox/ro-theme.js", "//\n")
     write(root / "platform/shell/ro-prompt.sh", "#\n")
+    write(root / "platform/kconf_update/ro-theme-aurorae-plugin.upd", "Version=6\n")
+    write(root / "platform/kconf_update/ro-theme-aurorae-plugin.sh", "#\n")
     write(root / "platform/grub/ro/theme.txt", "title-text: Ro\n")
     write(root / "platform/plymouth/ro-theme/ro-theme.plymouth", "[Plymouth Theme]\nName=Ro\n")
     write(root / "platform/plasmalogin/20-ro-theme.conf", "[Greeter]\nWallpaperPlugin=org.kde.image\n")

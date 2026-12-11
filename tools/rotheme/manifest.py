@@ -21,7 +21,8 @@ THEMES = {
 }
 DEFAULT_THEME = "dark"
 LAYOUT_TEMPLATE = "org.ro.desktop"
-AURORAE_LIBRARY = "org.kde.kwin.aurorae.v2"
+# WD-25: ro-kwin-aurorae (Ro-KDE-KWin), Aurorae v2 with the caption centred on the whole title bar
+AURORAE_LIBRARY = "org.ro.kwin.aurorae"
 ICON_THEME = {"light": "ro-icons-light", "dark": "ro-icons"}
 # ICO-08: icon caches built by %posttrans and owned as %ghost
 ICON_CACHES = tuple(f"/usr/share/icons/{name}/icon-theme.cache" for name in ("ro-icons", "ro-icons-light"))
@@ -82,8 +83,13 @@ INSTALL: tuple[Entry, ...] = (
     Entry("assets/wallpapers/loginv2.jpg", "{datadir}/ro-theme/wallpapers/login.jpg", rename=True, local=False),
     Entry("assets/wallpapers/RoLight", "{datadir}/wallpapers/RoLight"),
     Entry("assets/wallpapers/RoDark", "{datadir}/wallpapers/RoDark"),
-    Entry("platform/kwin/aurorae/RoLight", "{datadir}/aurorae/themes/RoLight"),
-    Entry("platform/kwin/aurorae/RoDark", "{datadir}/aurorae/themes/RoDark"),
+    Entry("platform/kwin/aurorae/RoLight", "{datadir}/ro-aurorae/themes/RoLight"),
+    Entry("platform/kwin/aurorae/RoDark", "{datadir}/ro-aurorae/themes/RoDark"),
+    # WD-25: once per user, kwinrc that still names Fedora's Aurorae for a Ro theme is moved to org.ro.kwin.aurorae
+    Entry("platform/kconf_update/ro-theme-aurorae-plugin.upd", "{datadir}/kconf_update/ro-theme-aurorae-plugin.upd",
+          local=False),
+    Entry("platform/kconf_update/ro-theme-aurorae-plugin.sh", "{datadir}/kconf_update/ro-theme-aurorae-plugin.sh",
+          local=False),
     Entry("platform/kwin/effects/ro-login-reveal", "{datadir}/kwin/effects/ro-login-reveal"),
     Entry("platform/icons/ro-icons", "{datadir}/icons/ro-icons"),
     Entry("platform/cursor/ro-cursor", "{datadir}/icons/ro-cursor"),
@@ -373,8 +379,8 @@ REQUIRED_FILES = (
     "{datadir}/ro-theme/qml/org/ro/theme/RoGreeting.qml",
     "{datadir}/ro-theme/qml/org/ro/theme/RoNavButton.qml",
     "{datadir}/ro-theme/brand/roasd-logo.png",
-    "{datadir}/aurorae/themes/RoLight/metadata.desktop",
-    "{datadir}/aurorae/themes/RoDark/metadata.desktop",
+    "{datadir}/ro-aurorae/themes/RoLight/metadata.desktop",
+    "{datadir}/ro-aurorae/themes/RoDark/metadata.desktop",
     "{datadir}/icons/ro-icons/index.theme",
     "{datadir}/icons/ro-icons-light/index.theme",
     "{datadir}/icons/ro-cursor/index.theme",
@@ -390,6 +396,7 @@ SYSTEM_FILES = (
     "{libexecdir}/ro-theme/apply-dark-defaults",
     "{libexecdir}/ro-theme/check-plasma-runtime",
     "{sysconfdir}/profile.d/ro-prompt.sh",
+    "{datadir}/kconf_update/ro-theme-aurorae-plugin.upd",
     *(f"{{sysconfdir}}/xdg/{name}" for name in XDG_FILES),
 )
 

@@ -10,7 +10,6 @@ BuildArch:      noarch
 
 BuildRequires:  python3
 
-Requires:       aurorae
 Requires:       bash
 Requires:       breeze-cursor-theme
 Requires:       coreutils
@@ -27,6 +26,8 @@ Requires:       plymouth
 Requires:       plymouth-plugin-two-step
 Requires:       python3
 Requires:       rsms-inter-fonts
+# WD-25: Ro Dark and Ro Light are drawn by the org.ro.kwin.aurorae plugin (Ro-KDE-KWin)
+Requires:       ro-kwin-aurorae
 
 Recommends:     ro-widgets
 Recommends:     ro-style
