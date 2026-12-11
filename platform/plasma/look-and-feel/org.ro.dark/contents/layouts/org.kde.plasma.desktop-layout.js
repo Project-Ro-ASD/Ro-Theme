@@ -80,7 +80,8 @@ if (controlCenter) {
     safeAdd(bar, "org.ro.controlcenter");
 }
 
-var clock = safeAdd(bar, "org.kde.plasma.digitalclock");
+var clockId = knownWidgetTypes.indexOf("org.ro.clock") !== -1 ? "org.ro.clock" : "org.kde.plasma.digitalclock";
+var clock = safeAdd(bar, clockId);
 if (clock) {
     clock.currentConfigGroup = ["Appearance"];
     clock.writeConfig("showDate", "false");

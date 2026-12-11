@@ -120,3 +120,41 @@ class PanelUpdateScriptTest(unittest.TestCase):
 
         for key in ("knownItems", "extraItems", "hiddenItems", "shownItems"):
             self.assertEqual(value(self.template, key), value(self.text, key))
+
+
+class ClockWidgetTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        ctx = generate.Context(tokens.load(ROOT), ROOT)
+        cls.files = generate.collect(ctx, ("layout",))
+        cls.template = cls.files[
+            f"platform/plasma/layout-templates/{manifest.LAYOUT_TEMPLATE}/contents/layout.js"].decode()
+        cls.path = "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.7.js"
+        cls.text = cls.files[cls.path].decode()
+
+    def test_sablon_ro_saati_yalnizca_known_widget_types_ile_secer(self):
+        self.assertIn(
+            'var clockId = knownWidgetTypes.indexOf("org.ro.clock") !== -1 '
+            '? "org.ro.clock" : "org.kde.plasma.digitalclock";', self.template)
+        self.assertIn("var clock = safeAdd(bar, clockId);", self.template)
+        self.assertNotIn('safeAdd(bar, "org.kde.plasma.digitalclock")', self.template)
+
+    def test_sablon_ro_saati_ayni_gorunumu_yazar(self):
+        for key in ("showDate", "showSeconds", "autoFontAndSize", "fontFamily", "fontSize", "use24hFormat"):
+            self.assertIn(f'clock.writeConfig("{key}"', self.template)
+
+    def test_guncelleme_ro_saati_biliniyorsa_eski_saati_degistirir(self):
+        known = self.text.index('knownWidgetTypes.indexOf("org.ro.clock") !== -1')
+        self.assertIn('panel.addWidget("org.ro.clock")', self.text)
+        self.assertGreater(self.text.index('panel.addWidget("org.ro.clock")'), known)
+        self.assertIn("var oldIndex = old.index;", self.text)
+        self.assertIn("newClock.index = oldIndex;", self.text)
+        self.assertGreater(self.text.index("old.remove();"), known)
+
+    def test_guncelleme_bes_gorunum_anahtarini_kopyalar(self):
+        for key in ("showSeconds", "autoFontAndSize", "fontFamily", "fontSize", "use24hFormat"):
+            self.assertIn(f'newClock.writeConfig("{key}", old.readConfig("{key}"', self.text)
+
+    def test_guncelleme_iki_saatten_birini_de_ro_panel_sayar(self):
+        self.assertIn('panel.widgets("org.ro.clock")', self.text)
+        self.assertIn("clocks.length === 0 && roClocks.length === 0", self.text)

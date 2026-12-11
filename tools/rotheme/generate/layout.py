@@ -92,7 +92,8 @@ if (controlCenter) {{
     safeAdd(bar, "{cc}");
 }}
 
-var clock = safeAdd(bar, "org.kde.plasma.digitalclock");
+var clockId = knownWidgetTypes.indexOf("org.ro.clock") !== -1 ? "org.ro.clock" : "org.kde.plasma.digitalclock";
+var clock = safeAdd(bar, clockId);
 if (clock) {{
     clock.currentConfigGroup = ["Appearance"];
     clock.writeConfig("showDate", "false");
@@ -219,7 +220,8 @@ var ps = panels();
 for (var i = 0; i < ps.length; i++) {{
     var panel = ps[i];
     var clocks = panel.widgets("org.kde.plasma.digitalclock");
-    if (clocks.length === 0) {{
+    var roClocks = panel.widgets("org.ro.clock");
+    if (clocks.length === 0 && roClocks.length === 0) {{
         continue;
     }}
 
@@ -236,6 +238,29 @@ for (var i = 0; i < ps.length; i++) {{
         // 24 saat: kullanıcı 12 saati kendisi seçtiyse (0) dokunulmaz.
         if (String(clock.readConfig("use24hFormat", "1")) === "1") {{
             clock.writeConfig("use24hFormat", "2");
+        }}
+    }}
+
+    // Ro saati kuruluysa eski KDE saatini Ro saatiyle değiştir.
+    // Sondan başa: dizinler kaymasın.
+    if (knownWidgetTypes.indexOf("org.ro.clock") !== -1) {{
+        for (var c = clocks.length - 1; c >= 0; c--) {{
+            var old = clocks[c];
+            var oldIndex = old.index;
+            var newClock = null;
+            try {{ newClock = panel.addWidget("org.ro.clock"); }} catch (e) {{ print("Ro: saat eklenemedi: " + e); }}
+            if (!newClock) {{
+                continue;
+            }}
+            old.currentConfigGroup = ["Appearance"];
+            newClock.currentConfigGroup = ["Appearance"];
+            newClock.writeConfig("showSeconds", old.readConfig("showSeconds", "false"));
+            newClock.writeConfig("autoFontAndSize", old.readConfig("autoFontAndSize", "false"));
+            newClock.writeConfig("fontFamily", old.readConfig("fontFamily", ""));
+            newClock.writeConfig("fontSize", old.readConfig("fontSize", ""));
+            newClock.writeConfig("use24hFormat", old.readConfig("use24hFormat", "2"));
+            newClock.index = oldIndex;
+            old.remove();
         }}
     }}
 
@@ -257,7 +282,7 @@ for (var i = 0; i < ps.length; i++) {{
     var ids = panel.widgetIds;
     for (var k = 0; k < ids.length; k++) {{
         var w = panel.widgetById(ids[k]);
-        if (w.type === "{cc}" || (target === -1 && w.type === "org.kde.plasma.digitalclock")) {{
+        if (w.type === "{cc}" || (target === -1 && (w.type === "org.kde.plasma.digitalclock" || w.type === "org.ro.clock"))) {{
             target = w.index;
         }}
     }}
