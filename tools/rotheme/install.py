@@ -15,7 +15,7 @@ RECORD_IGNORE = {
     "/etc", "/etc/xdg", "/var", "/var/lib",
     "/usr/share/color-schemes", "/usr/share/plasma", "/usr/share/plasma/desktoptheme",
     "/usr/share/plasma/look-and-feel", "/usr/share/plasma/layout-templates",
-    "/usr/share/wallpapers", "/usr/share/aurorae", "/usr/share/aurorae/themes",
+    "/usr/share/wallpapers", "/usr/share/kconf_update",
     "/usr/share/kwin", "/usr/share/kwin/effects", "/usr/share/icons",
     "/usr/share/grub", "/usr/share/grub/themes", "/usr/share/plymouth",
     "/usr/share/plymouth/themes", "/usr/share/firefox", "/usr/share/firefox/defaults",

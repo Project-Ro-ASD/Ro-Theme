@@ -26,7 +26,8 @@ def _hex(c: str) -> str:
 
 
 def _scheme(c: Group, dark: bool) -> str:
-    bg = c.bg if dark else c.surface
+    # Koyuda terminal zemini pencere zemininden biraz koyu olur; sekme çubuğu terminalden ayrılsın (TRM).
+    bg = c.terminalBg if dark else c.surface
     fg = c.text
     # Koyuda siyah, zeminden ayrılsın diye %25 yazı rengi taşır (surfaceAlt zeminde 1.4:1 kalıyordu).
     base = [mix(fg, bg, .25) if dark else c.text, c.negative, c.positive, c.neutral,

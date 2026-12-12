@@ -1,0 +1,4 @@
+# Ro-Theme 2.0.7 (WD-25): the Ro decoration themes are drawn by the org.ro.kwin.aurorae plugin (ro-kwin-aurorae).
+Version=6
+Id=ro-theme-2.0.7-aurorae-plugin
+Script=ro-theme-aurorae-plugin.sh,sh

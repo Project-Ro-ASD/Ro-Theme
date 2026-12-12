@@ -60,17 +60,23 @@ if (tasks) {
 safeAdd(bar, "org.kde.plasma.panelspacer");
 
 var controlCenter = knownWidgetTypes.indexOf("org.ro.controlcenter") !== -1;
-var tray = safeAdd(bar, "org.kde.plasma.systemtray");
+var trayId = knownWidgetTypes.indexOf("org.ro.systemtray") !== -1 ? "org.ro.systemtray" : "org.kde.plasma.systemtray";
+var tray = safeAdd(bar, trayId);
+if (!tray && trayId !== "org.kde.plasma.systemtray") {
+    tray = safeAdd(bar, "org.kde.plasma.systemtray");
+}
 if (tray) {
     tray.currentConfigGroup = ["General"];
+    // Bildirim öğesi: Ro bildirimleri kuruluysa onu, yoksa KDE'ninkini kullan.
+    var notificationsId = knownWidgetTypes.indexOf("org.ro.notifications") !== -1 ? "org.ro.notifications" : "org.kde.plasma.notifications";
     if (controlCenter) {
         // Ağ, ses, pil… Ro Control Center'da; KDE tepsisinde yalnız uygulama simgeleri ve Ro karşılığı olmayanlar.
         // Bilinen sayılan ama açık listesinde olmayan öğeyi KDE kendiliğinden açmaz.
-        tray.writeConfig("knownItems", "org.kde.kdeconnect,org.kde.kscreen,org.kde.plasma.battery,org.kde.plasma.bluetooth,org.kde.plasma.brightness,org.kde.plasma.cameraindicator,org.kde.plasma.clipboard,org.kde.plasma.devicenotifier,org.kde.plasma.dwellclicker,org.kde.plasma.keyboardindicator,org.kde.plasma.keyboardlayout,org.kde.plasma.manage-inputmethod,org.kde.plasma.mediacontroller,org.kde.plasma.networkmanagement,org.kde.plasma.notifications,org.kde.plasma.printmanager,org.kde.plasma.vault,org.kde.plasma.volume,org.kde.plasma.weather");
-        tray.writeConfig("extraItems", "org.kde.plasma.notifications,org.kde.plasma.mediacontroller,org.kde.plasma.printmanager,org.kde.plasma.keyboardindicator,org.kde.plasma.cameraindicator,org.kde.plasma.dwellclicker,org.kde.plasma.weather");
-        tray.writeConfig("hiddenItems", "org.kde.plasma.notifications");
+        tray.writeConfig("knownItems", "org.kde.kdeconnect,org.kde.kscreen,org.kde.plasma.battery,org.kde.plasma.bluetooth,org.kde.plasma.brightness,org.kde.plasma.cameraindicator,org.kde.plasma.clipboard,org.kde.plasma.devicenotifier,org.kde.plasma.dwellclicker,org.kde.plasma.keyboardindicator,org.kde.plasma.keyboardlayout,org.kde.plasma.manage-inputmethod,org.kde.plasma.mediacontroller,org.kde.plasma.networkmanagement,org.kde.plasma.notifications,org.ro.notifications,org.kde.plasma.printmanager,org.kde.plasma.vault,org.kde.plasma.volume,org.kde.plasma.weather");
+        tray.writeConfig("extraItems", notificationsId + ",org.kde.plasma.mediacontroller,org.kde.plasma.printmanager,org.kde.plasma.keyboardindicator,org.kde.plasma.cameraindicator,org.kde.plasma.dwellclicker,org.kde.plasma.weather");
+        tray.writeConfig("hiddenItems", notificationsId);
     } else {
-        tray.writeConfig("shownItems", "org.kde.plasma.networkmanagement,org.kde.plasma.bluetooth,org.kde.plasma.volume,org.kde.plasma.notifications,org.kde.plasma.battery");
+        tray.writeConfig("shownItems", "org.kde.plasma.networkmanagement,org.kde.plasma.bluetooth,org.kde.plasma.volume," + notificationsId + ",org.kde.plasma.battery");
     }
     tray.writeConfig("reverseIconOrder", "true");
     tray.writeConfig("scaleIconsToFit", "false");
@@ -80,7 +86,8 @@ if (controlCenter) {
     safeAdd(bar, "org.ro.controlcenter");
 }
 
-var clock = safeAdd(bar, "org.kde.plasma.digitalclock");
+var clockId = knownWidgetTypes.indexOf("org.ro.clock") !== -1 ? "org.ro.clock" : "org.kde.plasma.digitalclock";
+var clock = safeAdd(bar, clockId);
 if (clock) {
     clock.currentConfigGroup = ["Appearance"];
     clock.writeConfig("showDate", "false");
@@ -88,6 +95,8 @@ if (clock) {
     clock.writeConfig("autoFontAndSize", "false");
     clock.writeConfig("fontFamily", "Inter SemiBold");
     clock.writeConfig("fontSize", "13");
+    // 2 = her dilde 24 saat (0 = 12 saat, 1 = dile göre; en_US'de 12 saat çıkıyordu).
+    clock.writeConfig("use24hFormat", "2");
 }
 
 // Masaüstüne göz at: saatin sağında. Simgesi açıkça verilir; ro-icons'taki klasör biçimli
