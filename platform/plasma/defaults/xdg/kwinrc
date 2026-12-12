@@ -8,4 +8,6 @@ ButtonsOnLeft=
 ButtonsOnRight=IAX
 
 [Plugins]
+ro-window-motionEnabled=true
+scaleEnabled=false
 ro-login-revealEnabled=true

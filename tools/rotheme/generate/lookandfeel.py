@@ -65,7 +65,7 @@ def _defaults(t, theme: str) -> str:
         "Timeout": "5",
     }
     cfg.groups["[klaunchrc][TaskbarButtonSettings]"] = {"Timeout": "5"}
-    cfg.groups["[Wallpaper]"] = {"Image": style}
+    cfg.groups["[Wallpaper]"] = {"Image": manifest.wallpaper_url()}
     return cfg.dump()
 
 

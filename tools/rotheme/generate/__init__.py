@@ -26,6 +26,7 @@ MODULES = (
     "lookandfeel",   # global tema defaults + metadata, desktoptheme metadata/plasmarc (10)
     "desktoptheme",  # 29 SVG x 2 tema (11)
     "aurorae",       # pencere dekorasyonu (12)
+    "kwin",          # pencere açılış/kapanış efekti (12)
     "layout",        # panel düzeni JS x3 (13)
     "qml",           # dist/qml/RoTokens.qml (13)
     "plymouth",      # .plymouth + 4 PNG (14)

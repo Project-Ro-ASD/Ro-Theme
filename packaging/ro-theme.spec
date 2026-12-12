@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.0.9
+Version:        2.0.10
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -154,6 +154,15 @@ exit 0
 %doc README.md
 
 %changelog
+* Sat Dec 12 2026 Project Ro-ASD <contact@roasd.org> - 2.0.10-1
+- Wallpaper: one Ro package that Plasma shows light or dark with the colour
+  scheme; the desktop defaults and the lock screen use it, RoDark and RoLight
+  stay installed for users who picked them
+- KWin: ro-window-motion opens and closes normal windows with the Ro motion
+  tokens (scale, short slide, fade); KDE's scale effect is off by default so
+  windows are not animated twice; follows the global animation speed and
+  skips popups, panels, notifications, fullscreen and the lock screen
+
 * Sat Dec 12 2026 Project Ro-ASD <contact@roasd.org> - 2.0.9-1
 - KWin: an update from 2.0.6 or older while logged in no longer leaves new
   windows with an empty title bar; open sessions switch to the Ro Aurorae

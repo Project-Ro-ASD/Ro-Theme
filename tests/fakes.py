@@ -26,13 +26,16 @@ Theme=org.ro.{mode}
 WallpaperPlugin=org.kde.image
 
 [kscreenlockerrc][Greeter][Wallpaper][org.kde.image][General]
-Image=file:///usr/share/wallpapers/RoDark/
-PreviewImage=file:///usr/share/wallpapers/RoDark/
+Image=file:///usr/share/wallpapers/Ro/
+PreviewImage=file:///usr/share/wallpapers/Ro/
 Blur=false
 
 [kwinrc][org.kde.kdecoration2]
 library=org.ro.kwin.aurorae
 theme=__aurorae__svg__{theme}
+
+[Wallpaper]
+Image=file:///usr/share/wallpapers/Ro/
 """
 
 XDG = """[General]
@@ -84,6 +87,11 @@ def make_source(root: Path) -> Path:
     write(root / "assets/wallpapers/light.jpg", b"duvar-light")
     write(root / "assets/wallpapers/dark.jpg", b"duvar-dark")
     write(root / "assets/wallpapers/loginv2.jpg", b"giris")
+    write(root / "assets/wallpapers/Ro/metadata.json", "{}\n")
+    write(root / "assets/wallpapers/Ro/contents/images/1920x1080.jpg", b"ayni-gorsel")
+    write(root / "assets/wallpapers/Ro/contents/images/3840x2160.jpg", b"ayni-gorsel")
+    write(root / "assets/wallpapers/Ro/contents/images_dark/1920x1080.jpg", b"ayni-gorsel")
+    write(root / "assets/wallpapers/Ro/contents/images_dark/3840x2160.jpg", b"ayni-gorsel")
     write(root / "dist/qml/RoTokens.qml", "pragma Singleton\n")
     for name in ("qmldir", "RoTokens.qml", "RoBrand.qml", "DawnScene.qml", "RoGreeting.qml", "RoNavButton.qml"):
         write(root / "platform/qml/org/ro/theme" / name, "// modül\n")
@@ -98,6 +106,8 @@ def make_source(root: Path) -> Path:
     write(root / "platform/cursor/ro-cursor/index.theme", "[Icon Theme]\nName=Ro Cursor\n")
     write(root / "platform/kwin/effects/ro-login-reveal/metadata.json", "{}\n")
     write(root / "platform/kwin/effects/ro-login-reveal/contents/code/main.js", "//\n")
+    write(root / "platform/kwin/effects/ro-window-motion/metadata.json", "{}\n")
+    write(root / "platform/kwin/effects/ro-window-motion/contents/code/main.js", "//\n")
     write(root / "platform/firefox/ro-theme.js", "//\n")
     write(root / "platform/shell/ro-prompt.sh", "#\n")
     write(root / "platform/kconf_update/ro-theme-aurorae-plugin.upd", "Version=6\n")

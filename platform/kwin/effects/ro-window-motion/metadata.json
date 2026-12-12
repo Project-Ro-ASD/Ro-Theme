@@ -1,0 +1,17 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "KPlugin": {
+        "Id": "ro-window-motion",
+        "Name": "Ro Window Motion",
+        "Name[tr]": "Ro Pencere Hareketi",
+        "Description": "Normal windows open and close with Ro's short scale, slide and fade motion",
+        "Description[tr]": "Normal pencereler Ro'nun kısa ölçek, kayma ve solma hareketiyle açılıp kapanır",
+        "Category": "Window Open/Close Animation",
+        "EnabledByDefault": false,
+        "License": "GPL-3.0-or-later",
+        "Authors": [{"Name": "Project Ro-ASD"}],
+        "Version": "1.0"
+    },
+    "X-KDE-ConfigModule": "",
+    "X-Plasma-API": "javascript"
+}
