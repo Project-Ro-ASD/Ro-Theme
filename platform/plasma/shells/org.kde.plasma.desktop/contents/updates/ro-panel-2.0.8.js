@@ -150,3 +150,30 @@ for (var i = 0; i < ps.length; i++) {
         tray.index = target;
     }
 }
+
+// Birleşik tepsi (TEP-15): Ro tepsisi olan panelde Control Center tepsinin içine alınır,
+// panelde ayrı duran Control Center kaldırılır.
+if (knownWidgetTypes.indexOf("org.ro.controlcenter") !== -1) {
+    var ccPanels = panels();
+    for (var cp = 0; cp < ccPanels.length; cp++) {
+        var ccPanel = ccPanels[cp];
+        var ccTrays = ccPanel.widgets("org.ro.systemtray");
+        if (ccTrays.length === 0) {
+            continue;
+        }
+        var ccTray = ccTrays[0];
+    ccTray.currentConfigGroup = ["General"];
+    var ccKeys = ["extraItems", "knownItems"];
+    for (var ckk = 0; ckk < ccKeys.length; ckk++) {
+        var ccItems = String(ccTray.readConfig(ccKeys[ckk], "")).split(",").filter(function (item) { return item !== ""; });
+        if (ccItems.indexOf("org.ro.controlcenter") === -1) {
+            ccItems.push("org.ro.controlcenter");
+        }
+        ccTray.writeConfig(ccKeys[ckk], ccItems.join(","));
+    }
+        var standalone = ccPanel.widgets("org.ro.controlcenter");
+        for (var sc = 0; sc < standalone.length; sc++) {
+            standalone[sc].remove();
+        }
+    }
+}
