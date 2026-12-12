@@ -31,6 +31,8 @@ Requires:       ro-kwin-aurorae
 
 Recommends:     ro-widgets
 Recommends:     ro-style
+Recommends:     ro-plasma-notifications
+Recommends:     ro-plasma-systemtray
 
 %description
 Ro Desktop için KDE Plasma masaüstü teması, renk şemaları, pencere

@@ -74,6 +74,8 @@ INSTALL: tuple[Entry, ...] = (
     Entry("platform/plasma/layout-templates/org.ro.desktop", "{datadir}/plasma/layout-templates/org.ro.desktop"),
     Entry("platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-peek-desktop.js",
           "{datadir}/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-peek-desktop.js", local=False),
+    Entry("platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.7.js",
+          "{datadir}/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.7.js", local=False),
     Entry("dist/qml/RoTokens.qml", "{datadir}/ro-theme/qml/RoTokens.qml"),
     # org.ro.theme QML modülü (PSU-05): dizin ağaç olarak kopyalanır; mimariden bağımsız olduğu için Qt'nin qml dizinine değil buraya
     Entry("platform/qml/org/ro/theme", "{datadir}/ro-theme/qml/org/ro/theme"),
@@ -165,6 +167,10 @@ PANEL = {
     # Ro Control Center kuruluysa tepsinin yanına gelir (TEP-06, 2026-12-08). Karşıladığı öğeler KDE
     # tepsisinde kapatılır; uygulama simgeleri ve Ro karşılığı olmayanlar kalır (TEP-15).
     "control_center": "org.ro.controlcenter",
+    # Ro tepsisi (TEP-15 R) kuruluysa KDE tepsisinin yerine o; ayarları aynı.
+    "tray": ("org.ro.systemtray", "org.kde.plasma.systemtray"),
+    "notifications": "org.ro.notifications",
+    "clock": "org.ro.clock",
     "cc_tray_known": ("org.kde.kdeconnect", "org.kde.kscreen", "org.kde.plasma.battery",
                       "org.kde.plasma.bluetooth", "org.kde.plasma.brightness", "org.kde.plasma.cameraindicator",
                       "org.kde.plasma.clipboard", "org.kde.plasma.devicenotifier", "org.kde.plasma.dwellclicker",
