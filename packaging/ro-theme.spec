@@ -1,5 +1,5 @@
 Name:           ro-theme
-Version:        2.0.7
+Version:        2.0.8
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -33,6 +33,9 @@ Recommends:     ro-widgets
 Recommends:     ro-style
 Recommends:     ro-plasma-notifications
 Recommends:     ro-plasma-systemtray
+# TEP-15: the panel puts Control Center inside the Ro system tray; older builds cannot host it there
+Conflicts:      ro-widgets < 0.5.0
+Conflicts:      ro-plasma-systemtray < 0.2.0
 
 %description
 Ro Desktop için KDE Plasma masaüstü teması, renk şemaları, pencere
@@ -131,6 +134,15 @@ exit 0
 %doc README.md
 
 %changelog
+* Sat Dec 12 2026 Project Ro-ASD <contact@roasd.org> - 2.0.8-1
+- Panel: unified tray (TEP-15); Ro Control Center sits inside the Ro system
+  tray, the arrow opens its home page with the other tray items below;
+  one-time update moves a standalone Control Center into the Ro tray
+- Conflicts with ro-widgets < 0.5.0 and ro-plasma-systemtray < 0.2.0, which
+  cannot host Control Center in the tray
+- Icons: icon theme description fixed; reset keeps the user's own comments
+  in the configuration files
+
 * Sat Dec 12 2026 Project Ro-ASD <contact@roasd.org> - 2.0.7-1
 - KWin: Ro window decoration themes run on the org.ro.kwin.aurorae plugin
   (caption centred on the title bar, WD-25); requires ro-kwin-aurorae and
