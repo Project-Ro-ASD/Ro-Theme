@@ -21,7 +21,7 @@ Theme=ro-icons-light
 name=RoLight
 
 [kwinrc][org.kde.kdecoration2]
-library=org.kde.kwin.aurorae.v2
+library=org.ro.kwin.aurorae
 theme=__aurorae__svg__RoLight
 
 [ksplashrc][KSplash]

@@ -21,7 +21,7 @@ Theme=ro-icons
 name=RoDark
 
 [kwinrc][org.kde.kdecoration2]
-library=org.kde.kwin.aurorae.v2
+library=org.ro.kwin.aurorae
 theme=__aurorae__svg__RoDark
 
 [ksplashrc][KSplash]

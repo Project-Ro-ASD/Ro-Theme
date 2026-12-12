@@ -1,5 +1,5 @@
 Name:           ro-theme
-Version:        2.0.6
+Version:        2.0.7
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -10,7 +10,6 @@ BuildArch:      noarch
 
 BuildRequires:  python3
 
-Requires:       aurorae
 Requires:       bash
 Requires:       breeze-cursor-theme
 Requires:       coreutils
@@ -27,9 +26,13 @@ Requires:       plymouth
 Requires:       plymouth-plugin-two-step
 Requires:       python3
 Requires:       rsms-inter-fonts
+# WD-25: Ro Dark and Ro Light are drawn by the org.ro.kwin.aurorae plugin (Ro-KDE-KWin)
+Requires:       ro-kwin-aurorae
 
 Recommends:     ro-widgets
 Recommends:     ro-style
+Recommends:     ro-plasma-notifications
+Recommends:     ro-plasma-systemtray
 
 %description
 Ro Desktop için KDE Plasma masaüstü teması, renk şemaları, pencere
@@ -128,6 +131,17 @@ exit 0
 %doc README.md
 
 %changelog
+* Sat Dec 12 2026 Project Ro-ASD <contact@roasd.org> - 2.0.7-1
+- KWin: Ro window decoration themes run on the org.ro.kwin.aurorae plugin
+  (caption centred on the title bar, WD-25); requires ro-kwin-aurorae and
+  moves existing users to the plugin once
+- Konsole: darker terminal background in Ro Dark (TRM-09 B)
+- Panel: 24-hour clock in every language (PAN-09); one-time update for
+  existing Ro panels (clock font, missing system tray)
+- Panel: uses Ro Clock, Ro notifications and the Ro system tray when
+  ro-widgets, ro-plasma-notifications and ro-plasma-systemtray are installed
+  (TEP-04, TEP-12, TEP-15); recommends the two new packages
+
 * Fri Dec 11 2026 Project Ro-ASD <contact@roasd.org> - 2.0.6-1
 - Icons: folder-downloads for the Downloads place in Dolphin and file dialogs;
   it used to fall back to Papirus and disappeared on the selected row

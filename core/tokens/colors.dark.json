@@ -18,6 +18,7 @@
   "bgAlt": "#37393C",
   "surface": "#2B2D2F",
   "surfaceAlt": "#37393C",
+  "terminalBg": "#151618",
   "border": "#4B4D52",
   "controlBorder": "#86858B",
   "frameBorder": "#707276",
