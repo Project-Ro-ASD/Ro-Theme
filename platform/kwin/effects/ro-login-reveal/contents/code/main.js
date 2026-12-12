@@ -18,6 +18,8 @@ var SHELL_MS = 280;
 var DESKTOP_RISE_PX = 14;
 var DESKTOP_FROM_SCALE = 1.03;
 var PANEL_MIN_SLIDE_PX = 48;
+// The shell motion after a splash runs once per session; there is one splash window per screen.
+var revealed = false;
 
 function isShell(w) {
     return w && (w.desktopWindow || w.dock) && String(w.windowClass).indexOf("plasmashell") >= 0;
@@ -28,15 +30,29 @@ function isSplash(w) {
 }
 
 // Pixels the panel starts away from its final place, pointing away from the screen centre (so it slides in from its edge).
-// Uses the plain x/y/width/height window properties and the virtual screen size; if anything is missing it falls back to
-// sliding up from the bottom edge, so the effect never breaks the login.
+// Uses the plain x/y/width/height window properties and the window's own screen geometry when KWin reports it, so on
+// multi-monitor setups every panel slides in from its own screen's edge. Without a screen it falls back to the virtual
+// screen size; if anything is missing it slides up from the bottom edge, so the effect never breaks the login.
 function panelOffset(w) {
-    var size = effects.virtualScreenSize;
-    if (!size || !(w.width > 0) || !(w.height > 0)) {
+    if (!(w.width > 0) || !(w.height > 0)) {
         return { x: 0, y: PANEL_MIN_SLIDE_PX };
     }
-    var dx = (w.x + w.width / 2) - size.width / 2;
-    var dy = (w.y + w.height / 2) - size.height / 2;
+    var screen = w.screen;
+    var geo = screen && screen.geometry;
+    var centerX, centerY;
+    if (geo && geo.width > 0 && geo.height > 0) {
+        centerX = geo.x + geo.width / 2;
+        centerY = geo.y + geo.height / 2;
+    } else {
+        var size = effects.virtualScreenSize;
+        if (!size) {
+            return { x: 0, y: PANEL_MIN_SLIDE_PX };
+        }
+        centerX = size.width / 2;
+        centerY = size.height / 2;
+    }
+    var dx = (w.x + w.width / 2) - centerX;
+    var dy = (w.y + w.height / 2) - centerY;
     if (w.width >= w.height) {
         return { x: 0, y: (dy >= 0 ? 1 : -1) * Math.max(PANEL_MIN_SLIDE_PX, w.height + 24) };
     }
@@ -79,7 +95,7 @@ function splashPresent() {
 
 effects.windowAdded.connect(function (w) {
     // With a splash the motion waits for its dissolve (below); the splash covers the desktop until then.
-    if (!isShell(w) || Date.now() - START > FIRST_MINUTE_MS || splashPresent()) {
+    if (!isShell(w) || revealed || Date.now() - START > FIRST_MINUTE_MS || splashPresent()) {
         return;
     }
     floatIn(w);
@@ -94,5 +110,10 @@ effects.windowClosed.connect(function (w) {
         duration: SPLASH_FADE_MS,
         animations: [{ type: Effect.Opacity, from: 1.0, to: 0.0, curve: QEasingCurve.OutQuad }]
     });
+    // Later splash windows (one per screen) only dissolve themselves; the shell motion plays once per session.
+    if (revealed) {
+        return;
+    }
+    revealed = true;
     effects.stackingOrder.filter(isShell).forEach(floatIn);
 });
