@@ -101,6 +101,22 @@ if [ -d "$theme_root" ] && command -v plymouth-set-default-theme >/dev/null 2>&1
   fi
 fi
 
+# WD-25: Ro Dark/Light left Fedora's Aurorae folder for ro-aurorae. A KWin that is running during the
+# update still draws them with Fedora's Aurorae and no longer finds the files: new windows get an empty
+# title bar until the next login. In every open session run the kwinrc migration now and let KWin reload.
+if [ -d /usr/share/ro-aurorae/themes ] && command -v loginctl >/dev/null 2>&1 \
+   && command -v runuser >/dev/null 2>&1 && command -v dbus-send >/dev/null 2>&1; then
+  for uid in $(loginctl list-users --no-legend 2>/dev/null | awk '{ print $1 }'); do
+    bus=/run/user/$uid/bus
+    [ -S "$bus" ] || continue
+    user=$(id -nu "$uid" 2>/dev/null) || continue
+    timeout 20 runuser -u "$user" -- env DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" XDG_RUNTIME_DIR="/run/user/$uid" \
+      sh -c '/usr/libexec/kf6/kconf_update /usr/share/kconf_update/ro-theme-aurorae-plugin.upd
+             dbus-send --session --type=method_call --dest=org.kde.KWin /KWin org.kde.KWin.reconfigure' \
+      >/dev/null 2>&1
+  done
+fi
+
 exit 0
 
 %preun
