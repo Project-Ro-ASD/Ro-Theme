@@ -66,9 +66,11 @@ def _tray_config(tray: str, control_center: str) -> str:
     cc_enabled = _tray_items(p["cc_tray_enabled"])
     cc_hidden = _tray_items(p["cc_tray_hidden"])
     shown = _tray_items(p["tray_items"])
+    ro_notifications = p["notifications"]
+    kde_notifications = "org.kde.plasma.notifications"
     return f"""    {tray}.currentConfigGroup = ["General"];
     // Bildirim öğesi: Ro bildirimleri kuruluysa onu, yoksa KDE'ninkini kullan.
-    var notificationsId = knownWidgetTypes.indexOf("{p['notifications']}") !== -1 ? "{p['notifications']}" : "org.kde.plasma.notifications";
+    var notificationsId = knownWidgetTypes.indexOf("{ro_notifications}") !== -1 ? "{ro_notifications}" : "{kde_notifications}";
     if ({control_center}) {{
         // Ağ, ses, pil… Ro Control Center'da; KDE tepsisinde yalnız uygulama simgeleri ve Ro karşılığı olmayanlar.
         // Bilinen sayılan ama açık listesinde olmayan öğeyi KDE kendiliğinden açmaz.
@@ -76,6 +78,12 @@ def _tray_config(tray: str, control_center: str) -> str:
         {tray}.writeConfig("extraItems", {cc_enabled});
         {tray}.writeConfig("hiddenItems", {cc_hidden});
     }} else {{
+        // Ro bildirimleri kuruluysa KDE bildirim öğesini de bilinenlerde tut,
+        // ama sadece Ro bildirimini extraItems'a ekle (KDE sadece bilinen+ekstra öğeleri açar).
+        if (notificationsId === "{ro_notifications}") {{
+            {tray}.writeConfig("knownItems", "{kde_notifications},{ro_notifications}");
+            {tray}.writeConfig("extraItems", "{ro_notifications}");
+        }}
         {tray}.writeConfig("shownItems", {shown});
     }}
     {tray}.writeConfig("reverseIconOrder", "true");
@@ -254,7 +262,8 @@ var ps = panels();
 for (var i = 0; i < ps.length; i++) {{
     var panel = ps[i];
     var types = panel.widgetIds.map(function (id) {{ return panel.widgetById(id).type; }});
-    if (types.indexOf("org.kde.plasma.digitalclock") === -1) {{
+    // Ro saatine geçmiş paneller de sayılır.
+    if (types.indexOf("org.kde.plasma.digitalclock") === -1 && types.indexOf("org.ro.clock") === -1) {{
         continue;
     }}
     var peek = null;
@@ -334,40 +343,42 @@ for (var i = 0; i < ps.length; i++) {{
 
     // Tepsi varsa kullanıcının kendi düzenine dokunma; yalnız Ro bildirimleri kuruluysa
     // bildirim öğesini Ro bildirimlerine çevir (KDE kimliği bilinenlerde kalır).
+    // Ro tepsisinde de aynı göç yapılır.
     var trays = panel.widgets("{kde_tray}");
     var roTrays = panel.widgets("{ro_tray}");
+    var notificationsKnown = knownWidgetTypes.indexOf("{notifications}") !== -1;
+    function migrateTrayNotifications(trayWidget) {{
+        if (!notificationsKnown) {{ return; }}
+        trayWidget.currentConfigGroup = ["General"];
+        var trayKeys = ["extraItems", "hiddenItems", "shownItems", "knownItems"];
+        for (var t = 0; t < trayKeys.length; t++) {{
+            var trayKey = trayKeys[t];
+            var trayValue = String(trayWidget.readConfig(trayKey, ""));
+            if (trayValue === "") {{ continue; }}
+            if (trayKey === "knownItems") {{
+                // KDE bildirim kimliği de bilinenlerde kalsın; Ro kimliği de eklensin.
+                if (trayValue.indexOf("org.kde.plasma.notifications") === -1) {{
+                    trayValue = trayValue + ",org.kde.plasma.notifications";
+                }}
+                if (trayValue.indexOf("{notifications}") === -1) {{
+                    trayValue = trayValue + ",{notifications}";
+                }}
+            }} else {{
+                trayValue = trayValue.replace(/org\\.kde\\.plasma\\.notifications/g, "{notifications}");
+            }}
+            // Aynı öğe iki kez yazılmasın (tepsi yeni eklentiyi kendisi de ekleyebiliyor).
+            trayValue = trayValue.split(",").filter(function (item, at, all) {{
+                return item !== "" && all.indexOf(item) === at;
+            }}).join(",");
+            trayWidget.writeConfig(trayKey, trayValue);
+        }}
+    }}
     if (roTrays.length > 0) {{
+        migrateTrayNotifications(roTrays[0]);
         continue;
     }}
     if (trays.length > 0) {{
-        if (knownWidgetTypes.indexOf("{notifications}") !== -1) {{
-            var existingTray = trays[0];
-            existingTray.currentConfigGroup = ["General"];
-            var trayKeys = ["extraItems", "hiddenItems", "shownItems", "knownItems"];
-            for (var t = 0; t < trayKeys.length; t++) {{
-                var trayKey = trayKeys[t];
-                var trayValue = String(existingTray.readConfig(trayKey, ""));
-                if (trayValue === "") {{
-                    continue;
-                }}
-                if (trayKey === "knownItems") {{
-                    // KDE bildirim kimliği de bilinenlerde kalsın; Ro kimliği de eklensin.
-                    if (trayValue.indexOf("org.kde.plasma.notifications") === -1) {{
-                        trayValue = trayValue + ",org.kde.plasma.notifications";
-                    }}
-                    if (trayValue.indexOf("{notifications}") === -1) {{
-                        trayValue = trayValue + ",{notifications}";
-                    }}
-                }} else {{
-                    trayValue = trayValue.replace(/org\\.kde\\.plasma\\.notifications/g, "{notifications}");
-                }}
-                // Aynı öğe iki kez yazılmasın (tepsi yeni eklentiyi kendisi de ekleyebiliyor).
-                trayValue = trayValue.split(",").filter(function (item, at, all) {{
-                    return item !== "" && all.indexOf(item) === at;
-                }}).join(",");
-                existingTray.writeConfig(trayKey, trayValue);
-            }}
-        }}
+        migrateTrayNotifications(trays[0]);
         // Ro tepsisi kuruluysa KDE tepsisini aynı yerde, aynı ayarlarla onunla değiştir.
         // Sondan başa: dizinler kaymasın.
         if (knownWidgetTypes.indexOf("{ro_tray}") !== -1) {{

@@ -76,6 +76,12 @@ if (tray) {
         tray.writeConfig("extraItems", notificationsId + ",org.kde.plasma.mediacontroller,org.kde.plasma.printmanager,org.kde.plasma.keyboardindicator,org.kde.plasma.cameraindicator,org.kde.plasma.dwellclicker,org.kde.plasma.weather");
         tray.writeConfig("hiddenItems", notificationsId);
     } else {
+        // Ro bildirimleri kuruluysa KDE bildirim öğesini de bilinenlerde tut,
+        // ama sadece Ro bildirimini extraItems'a ekle (KDE sadece bilinen+ekstra öğeleri açar).
+        if (notificationsId === "org.ro.notifications") {
+            tray.writeConfig("knownItems", "org.kde.plasma.notifications,org.ro.notifications");
+            tray.writeConfig("extraItems", "org.ro.notifications");
+        }
         tray.writeConfig("shownItems", "org.kde.plasma.networkmanagement,org.kde.plasma.bluetooth,org.kde.plasma.volume," + notificationsId + ",org.kde.plasma.battery");
     }
     tray.writeConfig("reverseIconOrder", "true");
