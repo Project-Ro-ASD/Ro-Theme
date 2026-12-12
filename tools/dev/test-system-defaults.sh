@@ -172,7 +172,7 @@ case "$1" in
     printf '\n[Ro-Test]\nAdminKey=1\n' >> /etc/xdg/kdeglobals
     rpm -e --nodeps ro-theme >/dev/null 2>&1 || fail "remove package"
     rpm -q ro-theme >/dev/null 2>&1 && fail "package still installed" || pass "package removed"
-    left="$(find /usr/share/plasma/look-and-feel/org.ro.dark /usr/share/plasma/desktoptheme/RoDark /usr/share/aurorae/themes/RoDark -type f 2>/dev/null | wc -l)"
+    left="$(find /usr/share/plasma/look-and-feel/org.ro.dark /usr/share/plasma/desktoptheme/RoDark /usr/share/ro-aurorae/themes/RoDark -type f 2>/dev/null | wc -l)"
     [[ "$left" == "0" ]] && pass "theme files removed" || fail "$left theme files left behind"
     [[ -f /etc/xdg/kdeglobals.rpmsave ]] && grep -q '^AdminKey=1$' /etc/xdg/kdeglobals.rpmsave \
       && pass "admin-edited /etc/xdg/kdeglobals kept as .rpmsave" || fail "admin-edited /etc/xdg/kdeglobals lost on removal"

@@ -29,7 +29,7 @@ answers = {
     ("kscreenlockerrc", "Greeter][Wallpaper][org.kde.image][General", "Image"):
         "file:///usr/share/wallpapers/RoDark/",
     ("kscreenlockerrc", "Greeter][Wallpaper][org.kde.image][General", "Blur"): "false",
-    ("kwinrc", "org.kde.kdecoration2", "library"): "org.kde.kwin.aurorae.v2",
+    ("kwinrc", "org.kde.kdecoration2", "library"): "org.ro.kwin.aurorae",
     ("kwinrc", "org.kde.kdecoration2", "theme"): "__aurorae__svg__RoDark",
 }
 print(answers.get((file, group, key), ""))
