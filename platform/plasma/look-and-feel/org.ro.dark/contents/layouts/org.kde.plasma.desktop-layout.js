@@ -60,7 +60,11 @@ if (tasks) {
 safeAdd(bar, "org.kde.plasma.panelspacer");
 
 var controlCenter = knownWidgetTypes.indexOf("org.ro.controlcenter") !== -1;
-var tray = safeAdd(bar, "org.kde.plasma.systemtray");
+var trayId = knownWidgetTypes.indexOf("org.ro.systemtray") !== -1 ? "org.ro.systemtray" : "org.kde.plasma.systemtray";
+var tray = safeAdd(bar, trayId);
+if (!tray && trayId !== "org.kde.plasma.systemtray") {
+    tray = safeAdd(bar, "org.kde.plasma.systemtray");
+}
 if (tray) {
     tray.currentConfigGroup = ["General"];
     // Bildirim öğesi: Ro bildirimleri kuruluysa onu, yoksa KDE'ninkini kullan.

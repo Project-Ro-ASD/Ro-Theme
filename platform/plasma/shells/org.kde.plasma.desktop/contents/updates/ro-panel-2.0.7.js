@@ -1,4 +1,4 @@
-// Ro: mevcut panellerde saati Inter ve 24 saate geçirir, KDE sistem tepsisini ekler; Ro bildirimleri kuruluysa tepside onu kullanır (her kullanıcıda bir kez çalışır).
+// Ro: mevcut panellerde saati Inter ve 24 saate geçirir, KDE sistem tepsisini ekler; Ro bildirimleri kuruluysa tepside onu, Ro tepsisi kuruluysa KDE tepsisinin yerine onu kullanır (her kullanıcıda bir kez çalışır).
 // Otomatik üretilir (core/tokens + manifest.PANEL); elle düzenlenmez.
 var ps = panels();
 for (var i = 0; i < ps.length; i++) {
@@ -51,6 +51,10 @@ for (var i = 0; i < ps.length; i++) {
     // Tepsi varsa kullanıcının kendi düzenine dokunma; yalnız Ro bildirimleri kuruluysa
     // bildirim öğesini Ro bildirimlerine çevir (KDE kimliği bilinenlerde kalır).
     var trays = panel.widgets("org.kde.plasma.systemtray");
+    var roTrays = panel.widgets("org.ro.systemtray");
+    if (roTrays.length > 0) {
+        continue;
+    }
     if (trays.length > 0) {
         if (knownWidgetTypes.indexOf("org.ro.notifications") !== -1) {
             var existingTray = trays[0];
@@ -80,11 +84,40 @@ for (var i = 0; i < ps.length; i++) {
                 existingTray.writeConfig(trayKey, trayValue);
             }
         }
+        // Ro tepsisi kuruluysa KDE tepsisini aynı yerde, aynı ayarlarla onunla değiştir.
+        // Sondan başa: dizinler kaymasın.
+        if (knownWidgetTypes.indexOf("org.ro.systemtray") !== -1) {
+            var copiedKeys = ["extraItems", "hiddenItems", "shownItems", "knownItems", "showAllItems",
+                              "reverseIconOrder", "scaleIconsToFit", "iconSpacing"];
+            for (var r = trays.length - 1; r >= 0; r--) {
+                var oldTray = trays[r];
+                var oldTrayIndex = oldTray.index;
+                var roTray = null;
+                try { roTray = panel.addWidget("org.ro.systemtray"); } catch (e) { print("Ro: tepsi eklenemedi: " + e); }
+                if (!roTray) {
+                    continue;
+                }
+                oldTray.currentConfigGroup = ["General"];
+                roTray.currentConfigGroup = ["General"];
+                for (var ck = 0; ck < copiedKeys.length; ck++) {
+                    var copiedValue = String(oldTray.readConfig(copiedKeys[ck], ""));
+                    if (copiedValue !== "") {
+                        roTray.writeConfig(copiedKeys[ck], copiedValue);
+                    }
+                }
+                roTray.index = oldTrayIndex;
+                oldTray.remove();
+            }
+        }
         continue;
     }
     var controlCenter = knownWidgetTypes.indexOf("org.ro.controlcenter") !== -1;
     var tray = null;
-    try { tray = panel.addWidget("org.kde.plasma.systemtray"); } catch (e) { print("Ro: tepsi eklenemedi: " + e); }
+    var trayId = knownWidgetTypes.indexOf("org.ro.systemtray") !== -1 ? "org.ro.systemtray" : "org.kde.plasma.systemtray";
+    try { tray = panel.addWidget(trayId); } catch (e) { print("Ro: tepsi eklenemedi: " + e); }
+    if (!tray && trayId !== "org.kde.plasma.systemtray") {
+        try { tray = panel.addWidget("org.kde.plasma.systemtray"); } catch (e) { print("Ro: tepsi eklenemedi: " + e); }
+    }
     if (!tray) {
         continue;
     }
