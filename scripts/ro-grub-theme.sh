@@ -35,6 +35,12 @@ has_block() { [[ -f "$DEFAULTS" ]] && grep -qF "$BEGIN" "$DEFAULTS"; }
 
 remove_block() {
   [[ -f "$DEFAULTS" ]] || return 0
+  grep -qxF "$BEGIN" "$DEFAULTS" || return 0
+  # Bitiş işareti yoksa awk dosyanın gerisini silerdi; dosyaya dokunmadan dur.
+  if ! grep -qxF "$END" "$DEFAULTS"; then
+    echo "Hata: $DEFAULTS içinde Ro bloğunun bitiş işareti yok; dosya değiştirilmedi." >&2
+    return 1
+  fi
   local tmp; tmp="$(mktemp)"
   awk -v b="$BEGIN" -v e="$END" '$0==b{skip=1} !skip{print} $0==e{skip=0}' "$DEFAULTS" > "$tmp"
   cat "$tmp" > "$DEFAULTS"; rm -f "$tmp"
