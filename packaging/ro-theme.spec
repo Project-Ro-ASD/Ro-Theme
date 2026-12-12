@@ -1,3 +1,7 @@
+# QML files keep their build time: with the default clamp every build of a day gets the same mtime and
+# plasmashell keeps running the old compiled QML from ~/.cache/plasmashell/qmlcache after an update.
+%global clamp_mtime_to_source_date_epoch 0
+
 Name:           ro-theme
 Version:        2.0.9
 Release:        1%{?dist}
