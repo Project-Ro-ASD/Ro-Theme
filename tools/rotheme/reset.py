@@ -41,7 +41,7 @@ def _managed_keys(env) -> dict[str, dict[str, set[str]]]:
 
 
 def _filter_text(text: str, managed: dict[str, set[str]]) -> tuple[str, list[tuple[str, str]]]:
-    """Yönetilen anahtarları satır satır siler; yorumları ve boş olmayan grupları korur."""
+    """Yönetilen anahtarları satır satır siler; yorumları ve diğer anahtarları korur."""
     lines = text.splitlines()
     out: list[str] = []
     removed: list[tuple[str, str]] = []
@@ -71,7 +71,8 @@ def _filter_text(text: str, managed: dict[str, set[str]]) -> tuple[str, list[tup
                 has_key = True
             block.append(line)
             index += 1
-        if has_key:
+        # Son yönetilen anahtar silinse de kullanıcının grup içi notu kaybolmasın.
+        if has_key or any(line.lstrip().startswith("#") for line in block[1:]):
             out.extend(block)
     return ("\n".join(out).rstrip("\n") + "\n") if out else "", removed
 

@@ -131,6 +131,24 @@ class ResetTest(unittest.TestCase):
         self.assertIn("expected a regular, non-symlink config file", err.getvalue())
         self.assertEqual(target.read_text(), USER_KWINRC)
 
+    def test_comments_survive_when_all_keys_in_group_are_reset(self):
+        path = self.config / "kdeglobals"
+        path.write_text("[General]\n# kişisel görünüm notu\nColorScheme=Personal\n"
+                        "\n[KDE]\ncontrast=7\n# ikinci not\n"
+                        "\n[Personal]\nKeep=unchanged\n")
+        before = path.read_bytes()
+        self.assertEqual(self.run_reset(), 0)
+        text = path.read_text()
+        self.assertIn("# kişisel görünüm notu", text)
+        self.assertIn("# ikinci not", text)
+        self.assertIn("Keep=unchanged", text)
+        self.assertNotIn("ColorScheme=", text)
+        self.assertNotIn("contrast=", text)
+        backup = next((self.config / "ro-theme").glob("backup-*"))
+        self.assertEqual((backup / "kdeglobals").read_bytes(), before)
+        self.assertEqual(self.run_reset(), 0)
+        self.assertEqual(path.read_text(), text)
+
     def test_root_is_rejected(self):
         with mock.patch.dict(os.environ, self.env, clear=False), \
                 mock.patch.object(reset.os, "geteuid", lambda: 0), mock.patch("sys.stderr") as err:
