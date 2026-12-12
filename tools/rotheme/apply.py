@@ -105,6 +105,17 @@ def run(theme: str, env=None, live: bool = False) -> int:
               file=sys.stderr)
         return 1
 
+    # Paket defaults'u global temayı ve kilit ekranını yazmaz (KDE bunları temayı uygularken kendisi yazar);
+    # ro apply aynı sonucu versin diye paket kimliği ve tema duvar kâğıdı buradan eklenir.
+    values.setdefault(("kdeglobals", "[KDE]", "LookAndFeelPackage"), package)
+    wallpaper = _wallpaper(theme, env)
+    if wallpaper is not None:
+        image = wallpaper.as_uri()
+        lock = "[Greeter][Wallpaper][org.kde.image][General]"
+        values.setdefault(("kscreenlockerrc", "[Greeter]", "WallpaperPlugin"), "org.kde.image")
+        values.setdefault(("kscreenlockerrc", lock, "Image"), image)
+        values.setdefault(("kscreenlockerrc", lock, "PreviewImage"), image)
+
     failures: list[str] = []
     warnings: list[str] = []
     names = sorted({file for file, _, _ in manifest.APPLY_KEYS})
@@ -131,7 +142,6 @@ def run(theme: str, env=None, live: bool = False) -> int:
                 for key in keys:
                     _delete(kwrite, file, group, key, env)
 
-    wallpaper = _wallpaper(theme, env)
     wallpaper_tool = sysutil.which("plasma-apply-wallpaperimage", env)
     if wallpaper is None:
         failures.append(f"duvar kağıdı bulunamadı: ro-theme/wallpapers/{theme}.jpg")

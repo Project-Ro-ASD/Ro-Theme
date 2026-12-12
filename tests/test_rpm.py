@@ -15,6 +15,18 @@ def write_exec(path: Path, text: str) -> None:
     path.chmod(0o755)
 
 
+PODMAN_SCRIPT = """#!/bin/sh
+case "$1" in
+  image) exit 0 ;;
+  run)
+    for last in "$@"; do :; done
+    exec sh -c "$last"
+    ;;
+esac
+exit 1
+"""
+
+
 class RpmBuildTest(unittest.TestCase):
     def test_tarball_is_reproducible_gzip(self):
         with tempfile.TemporaryDirectory() as d:
@@ -38,6 +50,24 @@ class RpmBuildTest(unittest.TestCase):
             data = tarball.read_bytes()
             self.assertEqual(data[4:8], b"\x00\x00\x00\x00")   # gzip -n: mtime yok
             self.assertEqual(gzip.decompress(data), b"arsiv-icerigi")
+
+    def test_container_build_handles_path_with_spaces(self):
+        with tempfile.TemporaryDirectory() as d:
+            d = Path(d)
+            root = d / "ro repo"
+            root.mkdir()
+            topdir = d / "build dir"
+            log = d / "container.log"
+            write_exec(root / "ro", '#!/bin/sh\nprintf "%s\\n" "$*" > "$CONTAINER_LOG"\n')
+            bin = d / "bin"
+            bin.mkdir()
+            write_exec(bin / "podman", PODMAN_SCRIPT)
+            write_exec(bin / "dnf", "#!/bin/sh\nexit 0\n")
+            write_exec(bin / "git", "#!/bin/sh\nexit 0\n")
+            with mock.patch.dict(os.environ, {"PATH": f"{bin}:/usr/bin:/bin",
+                                              "CONTAINER_LOG": str(log)}):
+                self.assertEqual(rpm._build_container(topdir, root), 0)
+            self.assertEqual(log.read_text().strip(), f"rpm-build --topdir {topdir}")
 
     def test_container_without_image_fails_without_pull(self):
         with tempfile.TemporaryDirectory() as d:

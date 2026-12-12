@@ -47,6 +47,14 @@ class LayoutTest(unittest.TestCase):
             self.assertEqual(text.count("bar.height"), 1)
             self.assertIn("org.kde.plasma.icontasks", text)
 
+    # ro-peek-desktop.js panel niteliği - hem KDE saati hem Ro saati ile nitelenir.
+    def test_bug_a_peek_desktop_panel_niteligi_ro_saati_ile_de_calisir(self):
+        upd = self.files["platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-peek-desktop.js"]
+        upd = upd.decode() if isinstance(upd, bytes) else upd
+        self.assertIn('types.indexOf("org.kde.plasma.digitalclock") === -1', upd)
+        self.assertIn('types.indexOf("org.ro.clock") === -1', upd)
+        self.assertIn('&&', upd)  # her iki kontrol de var
+
 
 if __name__ == "__main__":
     unittest.main()
@@ -121,6 +129,13 @@ class PanelUpdateScriptTest(unittest.TestCase):
         for key in ("knownItems", "extraItems", "hiddenItems", "shownItems"):
             self.assertEqual(value(self.template, key), value(self.text, key))
 
+    # Ro tepsisinde de bildirim göçü uygulanır.
+    def test_bug_b_ro_tepsisinde_bildirim_gocu_uygulanir(self):
+        self.assertIn('function migrateTrayNotifications(trayWidget)', self.text)
+        self.assertIn('migrateTrayNotifications(roTrays[0])', self.text)
+        # Sadece org.ro.notifications biliniyorsa çalışır.
+        self.assertIn('notificationsKnown = knownWidgetTypes.indexOf("org.ro.notifications") !== -1', self.text)
+
 
 class NotificationsWidgetTest(unittest.TestCase):
     @classmethod
@@ -153,13 +168,29 @@ class NotificationsWidgetTest(unittest.TestCase):
             self.assertIn("org.ro.notifications", match.group(1))
 
     def test_guncelleme_mevcut_tepside_bildirimleri_degistirir(self):
+        # Artık migrateTrayNotifications fonksiyonu içinde; hem KDE hem Ro tepsisi için çalışır.
+        self.assertIn('function migrateTrayNotifications(trayWidget)', self.text)
         self.assertIn('var trayKeys = ["extraItems", "hiddenItems", "shownItems", "knownItems"];', self.text)
-        self.assertIn('existingTray.readConfig(trayKey, "")', self.text)
-        self.assertIn('existingTray.writeConfig(trayKey, trayValue)', self.text)
+        self.assertIn('trayWidget.readConfig(trayKey, "")', self.text)
+        self.assertIn('trayWidget.writeConfig(trayKey, trayValue)', self.text)
         self.assertIn(
             'trayValue.replace(/org\\.kde\\.plasma\\.notifications/g, "org.ro.notifications")', self.text)
         self.assertIn('trayValue.indexOf("org.kde.plasma.notifications") === -1', self.text)
         self.assertIn('trayValue.indexOf("org.ro.notifications") === -1', self.text)
+        # Ro tepsisi için de çağrılır.
+        self.assertIn('migrateTrayNotifications(roTrays[0])', self.text)
+        self.assertIn('migrateTrayNotifications(trays[0])', self.text)
+
+    # Control Center yoksa ve Ro bildirimleri kuruluysa, KDE bildirimi knownItems'da ama extraItems'da değil.
+    def test_bug_c_control_center_yoksa_kde_bildirimi_gizli_kalir(self):
+        # Şablon (layout.js) ve güncelleme betiğinde else kolu (Control Center yok) test edilir.
+        for text in (self.template, self.text):
+            # notificationsId Ro bildirimi olduğunda...
+            self.assertIn('if (notificationsId === "org.ro.notifications")', text)
+            # ...knownItems her ikisini de içerir...
+            self.assertIn('writeConfig("knownItems", "org.kde.plasma.notifications,org.ro.notifications")', text)
+            # ...ama extraItems sadece Ro bildirimini içerir (KDE bildirimi gizli kalır).
+            self.assertIn('writeConfig("extraItems", "org.ro.notifications")', text)
 
 
 class ClockWidgetTest(unittest.TestCase):
@@ -246,4 +277,7 @@ class RoSystemTrayTest(unittest.TestCase):
 
     def test_ro_tepsisi_varsa_panele_dokunulmaz(self):
         self.assertIn('var roTrays = panel.widgets("org.ro.systemtray");', self.text)
-        self.assertIn("if (roTrays.length > 0) {\n        continue;", self.text)
+        # Ro tepsisi varsa bildirim göçü uygulanır, sonra continue.
+        self.assertIn("if (roTrays.length > 0) {", self.text)
+        self.assertIn("migrateTrayNotifications(roTrays[0]);", self.text)
+        self.assertIn("continue;", self.text)

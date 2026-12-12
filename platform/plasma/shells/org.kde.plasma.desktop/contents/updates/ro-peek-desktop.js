@@ -4,7 +4,8 @@ var ps = panels();
 for (var i = 0; i < ps.length; i++) {
     var panel = ps[i];
     var types = panel.widgetIds.map(function (id) { return panel.widgetById(id).type; });
-    if (types.indexOf("org.kde.plasma.digitalclock") === -1) {
+    // Ro saatine geçmiş paneller de sayılır.
+    if (types.indexOf("org.kde.plasma.digitalclock") === -1 && types.indexOf("org.ro.clock") === -1) {
         continue;
     }
     var peek = null;

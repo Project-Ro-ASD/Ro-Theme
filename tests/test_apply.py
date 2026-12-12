@@ -63,6 +63,7 @@ class ApplyTest(unittest.TestCase):
         backups = list((self.config / "ro-theme").glob("backup-*"))
         self.assertEqual(len(backups), 1)
         self.assertTrue((backups[0] / "kdeglobals").is_file())
+        self.assertTrue((backups[0] / "kscreenlockerrc").is_file())
 
     def test_apply_light_uses_light_defaults(self):
         self.assertEqual(self.run_apply("light"), 0)
@@ -70,6 +71,20 @@ class ApplyTest(unittest.TestCase):
         self.assertIn("plasma-apply-colorscheme RoLight", log)
         self.assertIn("--file kdeglobals --group KDE --key LookAndFeelPackage org.ro.light", log)
         self.assertIn(f"wallpapers/light.jpg", log)
+
+    def test_apply_writes_global_theme_and_lock_screen_missing_from_defaults(self):
+        # Gerçek paket defaults'u bu anahtarları içermez; ro apply yine de yazmalı.
+        path = self.data / "plasma/look-and-feel/org.ro.dark/contents/defaults"
+        kept = [line for line in path.read_text().splitlines()
+                if not line.startswith(("LookAndFeelPackage=", "WallpaperPlugin=", "Image=", "PreviewImage="))]
+        path.write_text("\n".join(kept) + "\n")
+        self.assertEqual(self.run_apply("dark"), 0)
+        log = self.log.read_text()
+        image = (self.data / "ro-theme/wallpapers/dark.jpg").as_uri()
+        self.assertIn("--file kdeglobals --group KDE --key LookAndFeelPackage org.ro.dark", log)
+        self.assertIn("--file kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.image", log)
+        self.assertIn("--file kscreenlockerrc --group Greeter --group Wallpaper "
+                      f"--group org.kde.image --group General --key Image {image}", log)
 
     def test_missing_defaults_fails_before_changes(self):
         (self.data / "plasma/look-and-feel/org.ro.dark/contents/defaults").unlink()
