@@ -162,6 +162,17 @@ exit 0
   tokens (scale, short slide, fade); KDE's scale effect is off by default so
   windows are not animated twice; follows the global animation speed and
   skips popups, panels, notifications, fullscreen and the lock screen
+- Login reveal: each panel slides in from the edge of its own screen and the
+  reveal plays once, also with one splash window per monitor
+- Panel update scripts: panels with the Ro tray also switch to Ro
+  notifications, "Peek at desktop" is added next to the Ro clock too, and a
+  new layout without Control Center shows only one notifications item
+- ro-grub-theme leaves /etc/default/grub untouched when the Ro block has no
+  end marker instead of dropping the rest of the file
+- Shell prompt works in shells with set -u
+- Tools: ro apply also sets the global theme and the lock screen wallpaper;
+  the cursor check no longer crashes without a 24 px image; rpm-build
+  --container accepts paths with spaces
 
 * Sat Dec 12 2026 Project Ro-ASD <contact@roasd.org> - 2.0.9-1
 - KWin: an update from 2.0.6 or older while logged in no longer leaves new
