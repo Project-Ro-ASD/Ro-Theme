@@ -1,5 +1,5 @@
 Name:           ro-theme
-Version:        2.0.8
+Version:        2.0.9
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -150,6 +150,11 @@ exit 0
 %doc README.md
 
 %changelog
+* Sat Dec 12 2026 Project Ro-ASD <contact@roasd.org> - 2.0.9-1
+- KWin: an update from 2.0.6 or older while logged in no longer leaves new
+  windows with an empty title bar; open sessions switch to the Ro Aurorae
+  plugin and KWin reloads at the end of the update (WD-25)
+
 * Sat Dec 12 2026 Project Ro-ASD <contact@roasd.org> - 2.0.8-1
 - Panel: unified tray (TEP-15); Ro Control Center sits inside the Ro system
   tray, the arrow opens its home page with the other tray items below;
