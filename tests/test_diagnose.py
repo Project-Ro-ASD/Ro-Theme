@@ -27,7 +27,7 @@ answers = {
     ("ksplashrc", "KSplash", "Theme"): "org.ro.dark",
     ("kscreenlockerrc", "Greeter", "WallpaperPlugin"): "org.kde.image",
     ("kscreenlockerrc", "Greeter][Wallpaper][org.kde.image][General", "Image"):
-        "file:///usr/share/wallpapers/RoDark/",
+        "file:///usr/share/wallpapers/Ro/",
     ("kscreenlockerrc", "Greeter][Wallpaper][org.kde.image][General", "Blur"): "false",
     ("kwinrc", "org.kde.kdecoration2", "library"): "org.ro.kwin.aurorae",
     ("kwinrc", "org.kde.kdecoration2", "theme"): "__aurorae__svg__RoDark",

@@ -24,9 +24,13 @@ class XdgTest(unittest.TestCase):
         self.assertIsNone(cfg.get("[KDE]", "ColorScheme"))
         self.assertEqual(cfg.get("[General]", "ColorScheme"), "RoDark")
 
-    def test_kwinrc_plugins_yalnizca_ro_login_reveal(self):
+    def test_kwinrc_plugins_ro_efektleri(self):
         cfg = self.cfg("kwinrc")
-        self.assertEqual(cfg.groups["[Plugins]"], {"ro-login-revealEnabled": "true"})
+        self.assertEqual(cfg.groups["[Plugins]"], {
+            "ro-window-motionEnabled": "true",
+            "ro-login-revealEnabled": "true",
+            "scaleEnabled": "false",
+        })
 
     def test_klaunchrc_sade_baslatma_geri_bildirimi(self):
         cfg = self.cfg("klaunchrc")

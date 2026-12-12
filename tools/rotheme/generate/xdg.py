@@ -55,8 +55,8 @@ def _simple(groups: dict[str, dict[str, str]]) -> KConfig:
 
 def outputs(ctx) -> dict[str, str]:
     t = ctx.tokens
-    # LCK-02 A: kilit ekranı masaüstünün koyu duvar kâğıdı paketi; Plasma ekrana uygun boyutu seçer.
-    lock = f"file://{manifest.DIRS['datadir']}/wallpapers/{manifest.THEMES['dark'][0]}/"
+    # LCK-02 A: kilit ekranı tek Ro duvar kâğıdı paketi; Plasma açık/koyu şemaya göre görseli seçer.
+    lock = manifest.wallpaper_url()
     files = {
         "kdeglobals": _kdeglobals(t),
         "kcmfonts": _simple({"[General]": {"forceFontDPI": str(t.fonts.forceFontDPI)}}),
@@ -89,7 +89,15 @@ def outputs(ctx) -> dict[str, str]:
                 "ButtonsOnLeft": "",
                 "ButtonsOnRight": "IAX",
             },
-            "[Plugins]": {f"{manifest.KWIN_EFFECT}Enabled": "true"},
+            # scale KDE'nin varsayılan açılış/kapanış efektidir; ro-window-motion ile
+            # aynı pencereleri iki kez canlandırmamak için kapatılır. fadeEnabled'a
+            # dokunulmaz: Plasma'da varsayılan olarak kapalıdır, kullanıcı açarsa da
+            # grab rolleri sayesinde ikisinden yalnız biri pencereyi alır.
+            "[Plugins]": {
+                f"{manifest.KWIN_MOTION_EFFECT}Enabled": "true",
+                "scaleEnabled": "false",
+                f"{manifest.KWIN_EFFECT}Enabled": "true",
+            },
         }),
     }
     for name, cfg in files.items():

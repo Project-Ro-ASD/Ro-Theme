@@ -181,11 +181,11 @@ if (peek) {{
 """
 
 
-def _desktop(theme: str) -> str:
-    style = manifest.THEMES[theme][0]
+def _desktop() -> str:
+    package = manifest.WALLPAPER_PACKAGE
     return f"""
-var wallpaperPath = "/usr/share/wallpapers/{style}";
-var userWallpaperPath = userDataPath("data") + "/wallpapers/{style}";
+var wallpaperPath = "/usr/share/wallpapers/{package}";
+var userWallpaperPath = userDataPath("data") + "/wallpapers/{package}";
 if (!fileExists(wallpaperPath) && fileExists(userWallpaperPath)) {{
     wallpaperPath = userWallpaperPath;
 }}
@@ -207,7 +207,7 @@ for (var j = 0; j < ps.length; j++) {{
 
 
 def _script(t, theme: str | None) -> str:
-    body = _desktop(theme) if theme else ""
+    body = _desktop() if theme else ""
     return HEADER + SAFE_ADD + body + _panel(t)
 
 
