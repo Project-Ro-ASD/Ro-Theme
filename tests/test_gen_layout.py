@@ -84,7 +84,7 @@ class PanelUpdateScriptTest(unittest.TestCase):
     def setUpClass(cls):
         ctx = generate.Context(tokens.load(ROOT), ROOT)
         cls.files = generate.collect(ctx, ("layout",))
-        cls.path = "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.7.js"
+        cls.path = "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.8.js"
         cls.text = cls.files[cls.path].decode()
         cls.template = cls.files[
             f"platform/plasma/layout-templates/{manifest.LAYOUT_TEMPLATE}/contents/layout.js"].decode()
@@ -129,7 +129,7 @@ class NotificationsWidgetTest(unittest.TestCase):
         cls.files = generate.collect(ctx, ("layout",))
         cls.template = cls.files[
             f"platform/plasma/layout-templates/{manifest.LAYOUT_TEMPLATE}/contents/layout.js"].decode()
-        cls.path = "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.7.js"
+        cls.path = "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.8.js"
         cls.text = cls.files[cls.path].decode()
 
     def test_bildirim_secimi_known_widget_types_ile_yapilir(self):
@@ -169,7 +169,7 @@ class ClockWidgetTest(unittest.TestCase):
         cls.files = generate.collect(ctx, ("layout",))
         cls.template = cls.files[
             f"platform/plasma/layout-templates/{manifest.LAYOUT_TEMPLATE}/contents/layout.js"].decode()
-        cls.path = "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.7.js"
+        cls.path = "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.8.js"
         cls.text = cls.files[cls.path].decode()
 
     def test_sablon_ro_saati_yalnizca_known_widget_types_ile_secer(self):
@@ -208,7 +208,7 @@ class RoSystemTrayTest(unittest.TestCase):
         cls.template = cls.files[
             f"platform/plasma/layout-templates/{manifest.LAYOUT_TEMPLATE}/contents/layout.js"].decode()
         cls.text = cls.files[
-            "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.7.js"].decode()
+            "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.8.js"].decode()
 
     def test_ro_tepsisi_known_widget_types_ile_secilir(self):
         expected = ('knownWidgetTypes.indexOf("org.ro.systemtray") !== -1 '
@@ -227,6 +227,22 @@ class RoSystemTrayTest(unittest.TestCase):
             self.assertIn(f'"{key}"', self.text)
         self.assertIn("roTray.index = oldTrayIndex;", self.text)
         self.assertIn("oldTray.remove();", self.text)
+
+    def test_sablon_control_center_ro_tepsisinin_icinde(self):
+        inside = self.template.index('if (controlCenter && tray && tray.type === "org.ro.systemtray") {')
+        self.assertIn('ccItems.push("org.ro.controlcenter");', self.template)
+        # Ayrı Control Center yalnız KDE tepsisiyle eklenir.
+        self.assertGreater(self.template.index('safeAdd(bar, "org.ro.controlcenter");'), inside)
+        self.assertIn('} else if (controlCenter) {', self.template)
+
+    def test_guncelleme_control_center_tepsiye_alinir_ayrisi_kalkar(self):
+        start = self.text.index('if (knownWidgetTypes.indexOf("org.ro.controlcenter") !== -1) {\n    var ccPanels')
+        tail = self.text[start:]
+        self.assertIn('ccPanel.widgets("org.ro.systemtray")', tail)
+        self.assertIn('ccItems.push("org.ro.controlcenter");', tail)
+        self.assertIn('ccTray.writeConfig(ccKeys[ckk], ccItems.join(","));', tail)
+        self.assertIn('var standalone = ccPanel.widgets("org.ro.controlcenter");', tail)
+        self.assertIn("standalone[sc].remove();", tail)
 
     def test_ro_tepsisi_varsa_panele_dokunulmaz(self):
         self.assertIn('var roTrays = panel.widgets("org.ro.systemtray");', self.text)

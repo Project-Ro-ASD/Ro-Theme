@@ -83,6 +83,20 @@ def _tray_config(tray: str, control_center: str) -> str:
 """
 
 
+def _cc_into_tray(tray: str, cc: str) -> str:
+    """Birleşik tepsi (TEP-15): Control Center Ro tepsisinin öğesi olur; ok ve simgeler tek popup açar."""
+    return f"""    {tray}.currentConfigGroup = ["General"];
+    var ccKeys = ["extraItems", "knownItems"];
+    for (var ckk = 0; ckk < ccKeys.length; ckk++) {{
+        var ccItems = String({tray}.readConfig(ccKeys[ckk], "")).split(",").filter(function (item) {{ return item !== ""; }});
+        if (ccItems.indexOf("{cc}") === -1) {{
+            ccItems.push("{cc}");
+        }}
+        {tray}.writeConfig(ccKeys[ckk], ccItems.join(","));
+    }}
+"""
+
+
 def _clock_font(t) -> tuple[str, str]:
     clock = t.fonts.panelClock
     return f"{clock.family} {clock.styleName}", str(clock.pointSize)
@@ -138,7 +152,9 @@ if (!tray && trayId !== "{kde_tray}") {{
 if (tray) {{
 {_tray_config("tray", "controlCenter")}}}
 
-if (controlCenter) {{
+// Ro tepsisinde Control Center tepsinin içindedir; KDE tepsisiyle yanında ayrı durur.
+if (controlCenter && tray && tray.type === "{ro_tray}") {{
+{_cc_into_tray("tray", cc)}}} else if (controlCenter) {{
     safeAdd(bar, "{cc}");
 }}
 
@@ -226,7 +242,7 @@ def outputs(ctx) -> dict[str, str]:
 
 
 UPDATE_SCRIPT = "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-peek-desktop.js"
-PANEL_UPDATE_SCRIPT = "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.7.js"
+PANEL_UPDATE_SCRIPT = "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.8.js"
 
 
 def _update_script() -> str:
@@ -260,7 +276,7 @@ for (var i = 0; i < ps.length; i++) {{
 
 
 def _panel_update_script(t) -> str:
-    """Mevcut panellere saat yazı tipini ve KDE sistem tepsisini ekler (her kullanıcıda bir kez)."""
+    """Mevcut panellere saat yazı tipini ve sistem tepsisini ekler; Ro tepsisinde Control Center tepsiye girer (her kullanıcıda bir kez)."""
     p = manifest.PANEL
     clock_family, clock_size = _clock_font(t)
     cc = p["control_center"]
@@ -402,6 +418,24 @@ for (var i = 0; i < ps.length; i++) {{
     }}
     if (target >= 0) {{
         tray.index = target;
+    }}
+}}
+
+// Birleşik tepsi (TEP-15): Ro tepsisi olan panelde Control Center tepsinin içine alınır,
+// panelde ayrı duran Control Center kaldırılır.
+if (knownWidgetTypes.indexOf("{cc}") !== -1) {{
+    var ccPanels = panels();
+    for (var cp = 0; cp < ccPanels.length; cp++) {{
+        var ccPanel = ccPanels[cp];
+        var ccTrays = ccPanel.widgets("{ro_tray}");
+        if (ccTrays.length === 0) {{
+            continue;
+        }}
+        var ccTray = ccTrays[0];
+{_cc_into_tray("ccTray", cc)}        var standalone = ccPanel.widgets("{cc}");
+        for (var sc = 0; sc < standalone.length; sc++) {{
+            standalone[sc].remove();
+        }}
     }}
 }}
 """

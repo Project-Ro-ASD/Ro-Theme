@@ -62,7 +62,18 @@ if (tray) {
     tray.writeConfig("scaleIconsToFit", "false");
 }
 
-if (controlCenter) {
+// Ro tepsisinde Control Center tepsinin içindedir; KDE tepsisiyle yanında ayrı durur.
+if (controlCenter && tray && tray.type === "org.ro.systemtray") {
+    tray.currentConfigGroup = ["General"];
+    var ccKeys = ["extraItems", "knownItems"];
+    for (var ckk = 0; ckk < ccKeys.length; ckk++) {
+        var ccItems = String(tray.readConfig(ccKeys[ckk], "")).split(",").filter(function (item) { return item !== ""; });
+        if (ccItems.indexOf("org.ro.controlcenter") === -1) {
+            ccItems.push("org.ro.controlcenter");
+        }
+        tray.writeConfig(ccKeys[ckk], ccItems.join(","));
+    }
+} else if (controlCenter) {
     safeAdd(bar, "org.ro.controlcenter");
 }
 
