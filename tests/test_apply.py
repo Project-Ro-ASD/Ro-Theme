@@ -63,6 +63,7 @@ class ApplyTest(unittest.TestCase):
         backups = list((self.config / "ro-theme").glob("backup-*"))
         self.assertEqual(len(backups), 1)
         self.assertTrue((backups[0] / "kdeglobals").is_file())
+        self.assertTrue((backups[0] / "kscreenlockerrc").is_file())
 
     def test_apply_light_uses_light_defaults(self):
         self.assertEqual(self.run_apply("light"), 0)

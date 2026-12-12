@@ -111,7 +111,8 @@ def _asset_checks(search: list[Path], skip_missing: bool) -> dict:
                 errors.append(f"{path}: hotspot görüntü sınırları dışında")
             result["cursors"][name] = {"frames": len(images), "sizes": sizes,
                                         "has_animation": len(images) > len(sizes),
-                                        "sample_24": next(item for item in images if item["size"] == 24)}
+                                        "sample_24": next((item for item in images
+                                                           if item["size"] == 24), None)}
     checks["passed"] = not errors
     return checks
 

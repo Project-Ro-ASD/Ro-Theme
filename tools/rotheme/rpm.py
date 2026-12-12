@@ -1,6 +1,7 @@
 """ro rpm-build / rpm-check: kaynak tarball, SRPM, RPM üretimi ve paket denetimi."""
 from __future__ import annotations
 
+import shlex
 import shutil
 import stat
 import subprocess
@@ -88,8 +89,8 @@ def _build_container(topdir: Path, root: Path) -> int:
               "(önce: podman pull fedora:44)", file=sys.stderr)
         return 2
     command = (f"dnf install -y --setopt=install_weak_deps=False python3 rpm-build git-core && "
-               f"git config --global --add safe.directory {root} && "
-               f"cd {root} && ./ro rpm-build --topdir {topdir}")
+               f"git config --global --add safe.directory {shlex.quote(str(root))} && "
+               f"cd {shlex.quote(str(root))} && ./ro rpm-build --topdir {shlex.quote(str(topdir))}")
     result = _run(["podman", "run", "--rm", "-v", f"{root}:{root}:Z", "-w", str(root),
                    "fedora:44", "sh", "-c", command], check=False)
     return 0 if result.returncode == 0 else 1
