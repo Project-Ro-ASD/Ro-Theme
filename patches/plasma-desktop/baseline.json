@@ -1,0 +1,14 @@
+{
+  "upstream": "https://invent.kde.org/plasma/plasma-desktop",
+  "tag": "v6.8.4",
+  "commit": "01c1dbab35ac4c89d0235ef0420924f2c8b0f6ad",
+  "files": {
+    "Logout.qml": "3f9d6449c070a2dd29db40288255bac78951124f40fac2da71aa8f3956a79110",
+    "LogoutButton.qml": "8efc51cdfda365012f96f26c0fd7b73d560184934a0a437f499a21a45b603235",
+    "LogoutControls.qml": "6ed15b0ea18d118e8862ad0fd01038ab62afc41d96946fff2075dfd8f656d201",
+    "controlsowner.js": "eb5c2cf71a24f64a144adb48b2b9da862ed5290d32b7c48033723e491541d501",
+    "timer.js": "85eceeb11ab243faa7031bbabab31f1ef6dfde41681a6c07ae7a49c2a77a019e"
+  },
+  "decision": "open; comparison prototype only",
+  "not_before": "2026-12-25"
+}
