@@ -198,3 +198,36 @@ class ClockWidgetTest(unittest.TestCase):
     def test_guncelleme_iki_saatten_birini_de_ro_panel_sayar(self):
         self.assertIn('panel.widgets("org.ro.clock")', self.text)
         self.assertIn("clocks.length === 0 && roClocks.length === 0", self.text)
+
+
+class RoSystemTrayTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        ctx = generate.Context(tokens.load(ROOT), ROOT)
+        cls.files = generate.collect(ctx, ("layout",))
+        cls.template = cls.files[
+            f"platform/plasma/layout-templates/{manifest.LAYOUT_TEMPLATE}/contents/layout.js"].decode()
+        cls.text = cls.files[
+            "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.7.js"].decode()
+
+    def test_ro_tepsisi_known_widget_types_ile_secilir(self):
+        expected = ('knownWidgetTypes.indexOf("org.ro.systemtray") !== -1 '
+                    '? "org.ro.systemtray" : "org.kde.plasma.systemtray"')
+        self.assertIn(expected, self.template)
+        self.assertIn(expected, self.text)
+        self.assertIn("safeAdd(bar, trayId)", self.template)
+
+    def test_ro_tepsisi_eklenemezse_kde_tepsisine_duser(self):
+        self.assertIn('tray = safeAdd(bar, "org.kde.plasma.systemtray");', self.template)
+        self.assertIn('tray = panel.addWidget("org.kde.plasma.systemtray");', self.text)
+
+    def test_guncelleme_kde_tepsisini_ayarlariyla_degistirir(self):
+        self.assertIn('panel.addWidget("org.ro.systemtray")', self.text)
+        for key in ("extraItems", "hiddenItems", "shownItems", "knownItems"):
+            self.assertIn(f'"{key}"', self.text)
+        self.assertIn("roTray.index = oldTrayIndex;", self.text)
+        self.assertIn("oldTray.remove();", self.text)
+
+    def test_ro_tepsisi_varsa_panele_dokunulmaz(self):
+        self.assertIn('var roTrays = panel.widgets("org.ro.systemtray");', self.text)
+        self.assertIn("if (roTrays.length > 0) {\n        continue;", self.text)
