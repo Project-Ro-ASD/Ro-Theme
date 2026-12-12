@@ -832,6 +832,8 @@ def _(ctx):
             errors.append(f"{label}: kwinrc library={manifest.AURORAE_LIBRARY} olmalı")
         if cfg.get("[kwinrc][org.kde.kdecoration2]", "theme") != manifest.aurorae_theme(mode):
             errors.append(f"{label}: kwinrc theme={manifest.aurorae_theme(mode)} olmalı")
+        if cfg.get("[Wallpaper]", "Image") != manifest.wallpaper_url():
+            errors.append(f"{label}: [Wallpaper] Image={manifest.wallpaper_url()} olmalı")
         if "[kwinrc][Plugins]" in cfg.groups:
             errors.append(f"{label}: [kwinrc][Plugins] grubu olmamalı")
     yield from _emit(errors, "global tema varsayılanları doğru")
@@ -1019,7 +1021,7 @@ def _(ctx):
             errors.append("XDG kscreenlockerrc: WallpaperPlugin=org.kde.image olmalı")
         if (values.get("Blur") or "").lower() != "false":
             errors.append("XDG kscreenlockerrc: Blur=false olmalı")
-        image = "/usr/share/wallpapers/RoDark/"
+        image = "/usr/share/wallpapers/Ro/"
         if values.get("Image") != f"file://{image}":
             errors.append(f"XDG kscreenlockerrc: Image=file://{image} olmalı")
     breeze, error = read_kconfig(ctx.root / manifest.XDG_DIR / "breezerc")
@@ -1067,8 +1069,14 @@ def _(ctx):
                     errors.append(f"{label}: {group} {key} eski efekt anahtarı olmamalı")
         if path.name == "kwinrc" and "[Plugins]" in cfg.groups:
             keys = cfg.groups["[Plugins]"]
-            if set(keys) != {"ro-login-revealEnabled"} or (keys.get("ro-login-revealEnabled") or "").lower() != "true":
-                errors.append(f"{label}: [Plugins] yalnız ro-login-revealEnabled=true içermeli")
+            wanted = {
+                f"{manifest.KWIN_MOTION_EFFECT}Enabled": "true",
+                f"{manifest.KWIN_EFFECT}Enabled": "true",
+                "scaleEnabled": "false",
+            }
+            if {key: (value or "").lower() for key, value in keys.items()} != wanted:
+                errors.append(f"{label}: [Plugins] ro-window-motionEnabled=true, "
+                              "ro-login-revealEnabled=true ve scaleEnabled=false içermeli")
     yield from _emit(errors, "eski efektler yok")
 
 
@@ -1252,22 +1260,38 @@ def _(ctx):
     yield from _emit(errors, "imleç ve tarayıcı yapılandırması doğru")
 
 
-@check("VAL-AST-04", "assets", "KWin efekti")
+@check("VAL-AST-04", "assets", "KWin efektleri")
 def _(ctx):
-    path = ctx.root / manifest.KWIN_EFFECTS_DIR / manifest.KWIN_EFFECT
     errors = []
-    if not (path / "metadata.json").is_file():
-        errors.append(f"{path}/metadata.json: dosya yok")
-    main = path / "contents/code/main.js"
-    text, error = read_text(main)
-    if error:
-        errors.append(error)
-    else:
-        if not re.search(r"windowClass", text):
-            errors.append(f"{main}: pencere sınıfı denetimi yok")
-        if "ksplashqml" not in text:
-            errors.append(f"{main}: ksplashqml denetimi yok")
-    yield from _emit(errors, "KWin efekti doğru")
+    effects = {
+        manifest.KWIN_EFFECT: ("windowClass", "ksplashqml"),
+        manifest.KWIN_MOTION_EFFECT: ("windowAdded", "windowClosed", "animate", "animationTime",
+                                      "WindowAddedGrabRole", "WindowClosedGrabRole",
+                                      "normalWindow", "dialog", "popupWindow", "fullScreen",
+                                      "lockScreen"),
+    }
+    for effect_id, required in effects.items():
+        path = ctx.root / manifest.KWIN_EFFECTS_DIR / effect_id
+        metadata, error = read_json(path / "metadata.json")
+        if error:
+            errors.append(error)
+        else:
+            if metadata.get("KPackageStructure") != "KWin/Effect":
+                errors.append(f"{path}/metadata.json: KPackageStructure=KWin/Effect olmalı")
+            if metadata.get("X-Plasma-API") != "javascript":
+                errors.append(f"{path}/metadata.json: X-Plasma-API=javascript olmalı")
+            plugin = metadata.get("KPlugin")
+            if not isinstance(plugin, dict) or plugin.get("Id") != effect_id:
+                errors.append(f"{path}/metadata.json: KPlugin.Id={effect_id} olmalı")
+        main = path / "contents/code/main.js"
+        text, error = read_text(main)
+        if error:
+            errors.append(error)
+        else:
+            for token in required:
+                if token not in text:
+                    errors.append(f"{main}: {token} denetimi yok")
+    yield from _emit(errors, "KWin efektleri doğru")
 
 
 @check("VAL-AST-05", "assets", "ikon teması sembolik bağları")

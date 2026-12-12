@@ -5,6 +5,6 @@
 WallpaperPlugin=org.kde.image
 
 [Greeter][Wallpaper][org.kde.image][General]
-Image=file:///usr/share/wallpapers/RoDark/
-PreviewImage=file:///usr/share/wallpapers/RoDark/
+Image=file:///usr/share/wallpapers/Ro/
+PreviewImage=file:///usr/share/wallpapers/Ro/
 Blur=false

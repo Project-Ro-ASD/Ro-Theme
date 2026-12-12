@@ -21,6 +21,8 @@ THEMES = {
 }
 DEFAULT_THEME = "dark"
 LAYOUT_TEMPLATE = "org.ro.desktop"
+# Tek duvar kâğıdı paketi: Plasma açık şemada contents/images, koyuda contents/images_dark seçer.
+WALLPAPER_PACKAGE = "Ro"
 # WD-25: ro-kwin-aurorae (Ro-KDE-KWin), Aurorae v2 with the caption centred on the whole title bar
 AURORAE_LIBRARY = "org.ro.kwin.aurorae"
 ICON_THEME = {"light": "ro-icons-light", "dark": "ro-icons"}
@@ -30,11 +32,17 @@ ICON_CACHES = tuple(f"/usr/share/icons/{name}/icon-theme.cache" for name in ("ro
 CURSOR_THEME = {"light": "breeze_cursors", "dark": "Breeze_Light"}
 PLYMOUTH_THEME = "ro-theme"
 KWIN_EFFECT = "ro-login-reveal"
+KWIN_MOTION_EFFECT = "ro-window-motion"
 STAMP_DIR = "/var/lib/ro-theme"
 
 
 def aurorae_theme(theme: str) -> str:
     return f"__aurorae__svg__{THEMES[theme][0]}"
+
+
+def wallpaper_url() -> str:
+    """Kilit ekranı ve global tema varsayılanlarının kullandığı Ro paket dizini."""
+    return f"file://{DIRS['datadir']}/wallpapers/{WALLPAPER_PACKAGE}/"
 
 
 # --- Kurulum eşlemesi ---
@@ -85,6 +93,7 @@ INSTALL: tuple[Entry, ...] = (
     Entry("assets/wallpapers/loginv2.jpg", "{datadir}/ro-theme/wallpapers/login.jpg", rename=True, local=False),
     Entry("assets/wallpapers/RoLight", "{datadir}/wallpapers/RoLight"),
     Entry("assets/wallpapers/RoDark", "{datadir}/wallpapers/RoDark"),
+    Entry("assets/wallpapers/Ro", "{datadir}/wallpapers/Ro"),
     Entry("platform/kwin/aurorae/RoLight", "{datadir}/ro-aurorae/themes/RoLight"),
     Entry("platform/kwin/aurorae/RoDark", "{datadir}/ro-aurorae/themes/RoDark"),
     # WD-25: once per user, kwinrc that still names Fedora's Aurorae for a Ro theme is moved to org.ro.kwin.aurorae
@@ -93,6 +102,7 @@ INSTALL: tuple[Entry, ...] = (
     Entry("platform/kconf_update/ro-theme-aurorae-plugin.sh", "{datadir}/kconf_update/ro-theme-aurorae-plugin.sh",
           local=False),
     Entry("platform/kwin/effects/ro-login-reveal", "{datadir}/kwin/effects/ro-login-reveal"),
+    Entry("platform/kwin/effects/ro-window-motion", "{datadir}/kwin/effects/ro-window-motion"),
     Entry("platform/icons/ro-icons", "{datadir}/icons/ro-icons"),
     Entry("platform/cursor/ro-cursor", "{datadir}/icons/ro-cursor"),
     # Firefox varsayılan tercihleri kendi browser/defaults/preferences dizininden okur; /etc/firefox/pref
@@ -252,6 +262,11 @@ INSTALLED_REQUIRED: tuple[str, ...] = (
     "usr/share/wallpapers/RoDark/metadata.json",
     "usr/share/wallpapers/RoDark/contents/images/1920x1080.jpg",
     "usr/share/wallpapers/RoDark/contents/images/3840x2160.jpg",
+    "usr/share/wallpapers/Ro/metadata.json",
+    "usr/share/wallpapers/Ro/contents/images/1920x1080.jpg",
+    "usr/share/wallpapers/Ro/contents/images/3840x2160.jpg",
+    "usr/share/wallpapers/Ro/contents/images_dark/1920x1080.jpg",
+    "usr/share/wallpapers/Ro/contents/images_dark/3840x2160.jpg",
     "usr/share/plymouth/themes/ro-theme/ro-theme.plymouth",
     "usr/lib/plasmalogin/plasmalogin.conf.d/20-ro-theme.conf",
     "usr/bin/ro-theme-diagnose",
@@ -378,6 +393,11 @@ REQUIRED_FILES = (
     "{datadir}/wallpapers/RoDark/metadata.json",
     "{datadir}/wallpapers/RoDark/contents/images/1920x1080.jpg",
     "{datadir}/wallpapers/RoDark/contents/images/3840x2160.jpg",
+    "{datadir}/wallpapers/Ro/metadata.json",
+    "{datadir}/wallpapers/Ro/contents/images/1920x1080.jpg",
+    "{datadir}/wallpapers/Ro/contents/images/3840x2160.jpg",
+    "{datadir}/wallpapers/Ro/contents/images_dark/1920x1080.jpg",
+    "{datadir}/wallpapers/Ro/contents/images_dark/3840x2160.jpg",
     "{datadir}/ro-theme/qml/RoTokens.qml",
     "{datadir}/ro-theme/qml/org/ro/theme/qmldir",
     "{datadir}/ro-theme/qml/org/ro/theme/RoTokens.qml",
@@ -392,6 +412,8 @@ REQUIRED_FILES = (
     "{datadir}/icons/ro-icons-light/index.theme",
     "{datadir}/icons/ro-cursor/index.theme",
     "{datadir}/kwin/effects/ro-login-reveal/metadata.json",
+    "{datadir}/kwin/effects/ro-window-motion/metadata.json",
+    "{datadir}/kwin/effects/ro-window-motion/contents/code/main.js",
 )
 
 # Yalnız sistem kurulumunda aranan ek dosyalar.

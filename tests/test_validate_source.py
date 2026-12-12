@@ -85,6 +85,7 @@ def defaults(mode: str, fonts) -> str:
     cfg.update("[kdeglobals][KDE]", {"contrast": 4})
     cfg.update("[kwinrc][org.kde.kdecoration2]",
                {"library": manifest.AURORAE_LIBRARY, "theme": manifest.aurorae_theme(mode)})
+    cfg.update("[Wallpaper]", {"Image": manifest.wallpaper_url()})
     return cfg.dump()
 
 
@@ -96,7 +97,7 @@ def xdg(fonts) -> dict[str, str]:
               "menuFont": ("menu", "Noto Sans")}
     roles = "".join(f"{key}={tok.font_string(fonts[role])}\n"
                     for key, (role, family) in fedora.items() if fonts[role]["family"] != family)
-    image = "file:///usr/share/wallpapers/RoDark/"
+    image = "file:///usr/share/wallpapers/Ro/"
     return {
         "kdeglobals": KConfig.parse(
             "[General]\nXftAntialias=true\nXftHintStyle=hintslight\nXftSubPixel=rgb\n" + roles + "\n"
@@ -114,7 +115,8 @@ def xdg(fonts) -> dict[str, str]:
                       "[TaskbarButtonSettings]\nTimeout=5\n"),
         "kwinrc": ("[org.kde.kdecoration2]\n"
                    f"library={manifest.AURORAE_LIBRARY}\ntheme=__aurorae__svg__RoDark\n"
-                   "ButtonsOnLeft=\nButtonsOnRight=IAX\n\n[Plugins]\nro-login-revealEnabled=true\n"),
+                   "ButtonsOnLeft=\nButtonsOnRight=IAX\n\n[Plugins]\n"
+                   "ro-window-motionEnabled=true\nro-login-revealEnabled=true\nscaleEnabled=false\n"),
     }
 
 
@@ -179,6 +181,8 @@ def build_source(root: Path):
     shutil.copytree(ROOT / "platform/kwin/aurorae", root / "platform/kwin/aurorae")
     shutil.copytree(ROOT / "platform/kwin/effects/ro-login-reveal",
                     root / "platform/kwin/effects/ro-login-reveal")
+    shutil.copytree(ROOT / "platform/kwin/effects/ro-window-motion",
+                    root / "platform/kwin/effects/ro-window-motion")
     shutil.copytree(ROOT / "platform/grub/ro", root / manifest.GRUB_DIR)
     shutil.copytree(ROOT / "platform/konsole", root / "platform/konsole")
     copy(root, manifest.FIREFOX_FILE)
