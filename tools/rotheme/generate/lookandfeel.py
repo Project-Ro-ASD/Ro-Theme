@@ -65,7 +65,9 @@ def _defaults(t, theme: str) -> str:
         "Timeout": "5",
     }
     cfg.groups["[klaunchrc][TaskbarButtonSettings]"] = {"Timeout": "5"}
-    cfg.groups["[Wallpaper]"] = {"Image": manifest.wallpaper_url()}
+    # Plasma bu değeri "wallpapers/<ad>" olarak arar (Breeze: Next, Fedora: Fedora); tam yol bulunamaz ve kaydı olmayan
+    # masaüstü Fedora'nın varsayılanına düşer (13 Aralık: etkinliksiz oturumda düzen betiği masaüstü bulamadı)
+    cfg.groups["[Wallpaper]"] = {"Image": manifest.WALLPAPER_PACKAGE}
     return cfg.dump()
 
 

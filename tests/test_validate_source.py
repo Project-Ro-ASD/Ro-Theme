@@ -85,7 +85,7 @@ def defaults(mode: str, fonts) -> str:
     cfg.update("[kdeglobals][KDE]", {"contrast": 4})
     cfg.update("[kwinrc][org.kde.kdecoration2]",
                {"library": manifest.AURORAE_LIBRARY, "theme": manifest.aurorae_theme(mode)})
-    cfg.update("[Wallpaper]", {"Image": manifest.wallpaper_url()})
+    cfg.update("[Wallpaper]", {"Image": manifest.WALLPAPER_PACKAGE})
     return cfg.dump()
 
 
