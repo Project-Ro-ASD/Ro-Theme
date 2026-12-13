@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.0.15
+Version:        2.0.16
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -154,6 +154,10 @@ exit 0
 %doc README.md
 
 %changelog
+* Sun Dec 13 2026 Project Ro-ASD <contact@roasd.org> - 2.0.16-1
+- Firefox picks up an accent change while it is open: kdeglobals is checked
+  every 3 seconds and the accent is recomputed when it changed
+
 * Sun Dec 13 2026 Project Ro-ASD <contact@roasd.org> - 2.0.15-1
 - Firefox follows the system accent: an autoconfig file reads the user's
   KDE accent at each start and keeps its hue at a lightness readable on
