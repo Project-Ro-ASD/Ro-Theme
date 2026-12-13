@@ -20,7 +20,7 @@ class LayoutTest(unittest.TestCase):
         ]
 
     def test_uc_js_dosyasi_uretilir(self):
-        self.assertEqual(len([p for p in self.files if p.endswith(".js")]), 5)
+        self.assertEqual(len([p for p in self.files if p.endswith(".js")]), 6)
         upd = self.files["platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-peek-desktop.js"]
         upd = upd.decode() if isinstance(upd, bytes) else upd
         self.assertIn("org.kde.plasma.showdesktop", upd)
@@ -281,3 +281,40 @@ class RoSystemTrayTest(unittest.TestCase):
         self.assertIn("if (roTrays.length > 0) {", self.text)
         self.assertIn("migrateTrayNotifications(roTrays[0]);", self.text)
         self.assertIn("continue;", self.text)
+
+
+class PanelUpdate2011Test(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        ctx = generate.Context(tokens.load(ROOT), ROOT)
+        cls.files = generate.collect(ctx, ("layout",))
+        cls.path = "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.11.js"
+        cls.text = cls.files[cls.path].decode()
+
+    def test_paketlenir(self):
+        sources = [entry.src for entry in manifest.INSTALL]
+        self.assertIn(self.path, sources)
+
+    def test_yalniz_ro_tepsisi_ve_control_center_kuruluysa_tepsiye_dokunur(self):
+        self.assertIn('knownWidgetTypes.indexOf("org.ro.systemtray") !== -1 && '
+                      'knownWidgetTypes.indexOf("org.ro.controlcenter") !== -1', self.text)
+
+    def test_2_0_8_den_once_calisirsa_kde_tepsisini_kendisi_cevirir(self):
+        self.assertIn('panel.widgets("org.kde.plasma.systemtray")', self.text)
+        self.assertIn('panel.addWidget("org.ro.systemtray")', self.text)
+        self.assertIn('items.push("org.ro.controlcenter")', self.text)
+
+    def test_ciftler_silinmez_gizlenir(self):
+        self.assertIn('tray.writeConfig("hiddenItems"', self.text)
+        self.assertIn('tray.writeConfig("shownItems"', self.text)
+        # ▲ içine alınan öğe extraItems'tan çıkmaz (yalnız Control Center eklenir)
+        self.assertNotIn("extra.splice", self.text)
+        for item in ("org.kde.plasma.networkmanagement", "org.kde.plasma.volume", "org.kde.plasma.brightness"):
+            self.assertIn(f'"{item}"', self.text)
+
+    def test_kickoff_ro_baslaticiyla_ayni_yerde_degisir(self):
+        self.assertIn('knownWidgetTypes.indexOf("org.ro.launcher") !== -1', self.text)
+        self.assertIn('panel.widgets("org.kde.plasma.kickoff")', self.text)
+        self.assertIn('panel.addWidget("org.ro.launcher")', self.text)
+        self.assertIn("newLauncher.index = oldIndex;", self.text)
+        self.assertLess(self.text.index('panel.addWidget("org.ro.launcher")'), self.text.index("oldLauncher.remove()"))
