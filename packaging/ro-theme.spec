@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.0.12
+Version:        2.0.13
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -154,6 +154,13 @@ exit 0
 %doc README.md
 
 %changelog
+* Sun Dec 13 2026 Project Ro-ASD <contact@roasd.org> - 2.0.13-1
+- Second color derived from the accent: RoTokens gains secondaryTint and
+  tinted()/secondary(); widget cards take the accent's hue on Ro gray
+- Dolphin and show-desktop icons follow the accent color
+- Global theme default wallpaper is written as the package name "Ro", so a
+  desktop without its own record no longer falls back to Fedora's
+
 * Sun Dec 13 2026 Project Ro-ASD <contact@roasd.org> - 2.0.12-1
 - Discover's update notification waits a day on a new account's first
   login instead of opening over the welcome screens
