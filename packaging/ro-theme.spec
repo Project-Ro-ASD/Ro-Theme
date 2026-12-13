@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.0.14
+Version:        2.0.15
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -154,6 +154,13 @@ exit 0
 %doc README.md
 
 %changelog
+* Sun Dec 13 2026 Project Ro-ASD <contact@roasd.org> - 2.0.15-1
+- Firefox follows the system accent: an autoconfig file reads the user's
+  KDE accent at each start and keeps its hue at a lightness readable on
+  light and dark pages; the fixed Ro blue stays as the fallback
+- Setup wizard: the filled Next button picks dark or white text from its
+  background, so the label reads on the default light blue
+
 * Sun Dec 13 2026 Project Ro-ASD <contact@roasd.org> - 2.0.14-1
 - Dolphin and show-desktop icons keep a white glyph; with the default
   accent the selected-text color is dark and the folder looked black
