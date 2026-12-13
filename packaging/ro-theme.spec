@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.0.10
+Version:        2.0.11
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -154,6 +154,14 @@ exit 0
 %doc README.md
 
 %changelog
+* Sun Dec 13 2026 Project Ro-ASD <contact@roasd.org> - 2.0.11-1
+- Panel update for older accounts (ro-panel-2.0.11.js, runs once per user):
+  in the Ro tray with Control Center, KDE's network, volume, brightness,
+  battery, Bluetooth, clipboard and notification items move inside the
+  arrow instead of showing twice; they are hidden, not removed
+- Kickoff is replaced by Ro Launcher in the same place when Ro Launcher is
+  installed; Kickoff stays under the launcher's Show Alternatives
+
 * Sat Dec 12 2026 Project Ro-ASD <contact@roasd.org> - 2.0.10-1
 - Wallpaper: one Ro package that Plasma shows light or dark with the colour
   scheme; the desktop defaults and the lock screen use it, RoDark and RoLight
