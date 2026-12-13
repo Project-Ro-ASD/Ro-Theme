@@ -18,7 +18,10 @@ Button {
     readonly property bool isFilled: variant !== 0 && primary
     // Yuvarlak okta dairenin ve metnin konumunu LayoutMirroring'e göre belirler
     readonly property bool circleOnRight: primary !== mirrored
-    readonly property color fgColor: isFilled ? "#FFFFFF" : (dark ? "#FFFFFF" : "#0F1A33")
+    // Dolu düğmede yazı zemine göre: açık vurguda (Ro Koyu'nun varsayılan açık mavisi) koyu lacivert, koyuda beyaz
+    readonly property color fgColor: isFilled
+        ? (Kirigami.ColorUtils.brightnessForColor(filledColor) === Kirigami.ColorUtils.Light ? "#0F1A33" : "#FFFFFF")
+        : (dark ? "#FFFFFF" : "#0F1A33")
     // Açıkta düğmeler koyu mavi en ön tepenin üstünde durur: beyaz cam + koyu yazı okunaklı kalır
     readonly property color glassFill: dark
         ? Qt.rgba(1, 1, 1, 0.10 + (enabled && hovered ? 0.08 : 0))
