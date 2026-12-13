@@ -111,6 +111,7 @@ def make_source(root: Path) -> Path:
     write(root / "platform/kwin/effects/ro-window-motion/contents/code/main.js", "//\n")
     write(root / "platform/firefox/ro-theme.js", "//\n")
     write(root / "platform/shell/ro-prompt.sh", "#\n")
+    write(root / "platform/plasma/env/ro-discover-first-login.sh", "#\n")
     write(root / "platform/kconf_update/ro-theme-aurorae-plugin.upd", "Version=6\n")
     write(root / "platform/kconf_update/ro-theme-aurorae-plugin.sh", "#\n")
     write(root / "platform/grub/ro/theme.txt", "title-text: Ro\n")

@@ -112,6 +112,9 @@ INSTALL: tuple[Entry, ...] = (
     Entry("platform/firefox/ro-theme.js", "{libdir}/firefox/browser/defaults/preferences/ro-theme.js", local=False),
     # TRM-08 G: bash-color-prompt'ın yeşil istemini camgöbeği yapar (profile.d'de ondan sonra okunur)
     Entry("platform/shell/ro-prompt.sh", "{sysconfdir}/profile.d/ro-prompt.sh", config=True, local=False),
+    # Yeni hesabın ilk girişinde Keşfet'in güncelleme balonu bir gün bekler (Plasma açılışta kaynak olarak okur)
+    Entry("platform/plasma/env/ro-discover-first-login.sh",
+          "{sysconfdir}/xdg/plasma-workspace/env/ro-discover-first-login.sh", config=True, local=False),
     Entry("platform/grub/ro", "{datadir}/grub/themes/ro", local=False),
     Entry("platform/plymouth/ro-theme", "{datadir}/plymouth/themes/ro-theme", local=False),
     Entry("platform/plasmalogin/20-ro-theme.conf", "{prefix}/lib/plasmalogin/plasmalogin.conf.d/20-ro-theme.conf",
@@ -427,6 +430,7 @@ SYSTEM_FILES = (
     "{libexecdir}/ro-theme/apply-dark-defaults",
     "{libexecdir}/ro-theme/check-plasma-runtime",
     "{sysconfdir}/profile.d/ro-prompt.sh",
+    "{sysconfdir}/xdg/plasma-workspace/env/ro-discover-first-login.sh",
     "{datadir}/kconf_update/ro-theme-aurorae-plugin.upd",
     *(f"{{sysconfdir}}/xdg/{name}" for name in XDG_FILES),
 )
