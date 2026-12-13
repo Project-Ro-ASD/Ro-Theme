@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.0.11
+Version:        2.0.12
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -154,6 +154,11 @@ exit 0
 %doc README.md
 
 %changelog
+* Sun Dec 13 2026 Project Ro-ASD <contact@roasd.org> - 2.0.12-1
+- Discover's update notification waits a day on a new account's first
+  login instead of opening over the welcome screens
+  (/etc/xdg/plasma-workspace/env/ro-discover-first-login.sh)
+
 * Sun Dec 13 2026 Project Ro-ASD <contact@roasd.org> - 2.0.11-1
 - Panel update for older accounts (ro-panel-2.0.11.js, runs once per user):
   in the Ro tray with Control Center, KDE's network, volume, brightness,
