@@ -186,6 +186,8 @@ def build_source(root: Path):
     shutil.copytree(ROOT / "platform/grub/ro", root / manifest.GRUB_DIR)
     shutil.copytree(ROOT / "platform/konsole", root / "platform/konsole")
     copy(root, manifest.FIREFOX_FILE)
+    for path in manifest.FIREFOX_AUTOCONFIG:
+        copy(root, path)
 
     for mode in ("light", "dark"):
         look = root / manifest.look_dir(mode)

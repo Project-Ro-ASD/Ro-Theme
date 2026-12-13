@@ -110,6 +110,10 @@ INSTALL: tuple[Entry, ...] = (
     # Firefox varsayılan tercihleri kendi browser/defaults/preferences dizininden okur; /etc/firefox/pref
     # Firefox 159'da okunmuyor (10 Aralık 2026, koyu temada kaydırıcı rengiyle denendi).
     Entry("platform/firefox/ro-theme.js", "{libdir}/firefox/browser/defaults/preferences/ro-theme.js", local=False),
+    # Vurgu sistemden: autoconfig her Firefox açılışında kullanıcının KDE vurgusunu okur (ro-theme.js yedek kalır).
+    # autoconfig yükleyicisi yalnız {libdir}/firefox/defaults/pref'ten, .cfg dosyası Firefox dizininden okunur.
+    Entry("platform/firefox/ro-autoconfig.js", "{libdir}/firefox/defaults/pref/ro-autoconfig.js", local=False),
+    Entry("platform/firefox/ro-theme.cfg", "{libdir}/firefox/ro-theme.cfg", local=False),
     # TRM-08 G: bash-color-prompt'ın yeşil istemini camgöbeği yapar (profile.d'de ondan sonra okunur)
     Entry("platform/shell/ro-prompt.sh", "{sysconfdir}/profile.d/ro-prompt.sh", config=True, local=False),
     # Yeni hesabın ilk girişinde Keşfet'in güncelleme balonu bir gün bekler (Plasma açılışta kaynak olarak okur)
@@ -228,6 +232,7 @@ GRUB_DIR = "platform/grub/ro"
 ICONS_DIR = "platform/icons/ro-icons"
 CURSOR_DIR = "platform/cursor/ro-cursor"
 FIREFOX_FILE = "platform/firefox/ro-theme.js"
+FIREFOX_AUTOCONFIG = ("platform/firefox/ro-autoconfig.js", "platform/firefox/ro-theme.cfg")
 PLASMALOGIN_FILE = "platform/plasmalogin/20-ro-theme.conf"
 WALLPAPERS = "assets/wallpapers"
 ASSETS = "assets"

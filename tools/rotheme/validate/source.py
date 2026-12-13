@@ -1257,6 +1257,17 @@ def _(ctx):
         for name in ("ui.accentcolor", "ui.accentcolortext"):
             if name not in prefs:
                 errors.append(f"{manifest.FIREFOX_FILE}: {name} tercihi yok")
+    loader_path, cfg_path = manifest.FIREFOX_AUTOCONFIG
+    loader, error = read_text(ctx.root / loader_path)
+    if error:
+        errors.append(error)
+    elif 'pref("general.config.filename", "ro-theme.cfg")' not in loader:
+        errors.append(f"{loader_path}: general.config.filename ro-theme.cfg olmalı")
+    cfg, error = read_text(ctx.root / cfg_path)
+    if error:
+        errors.append(error)
+    elif not cfg.startswith("//"):
+        errors.append(f"{cfg_path}: ilk satır yorum olmalı (Firefox ilk satırı atlar)")
     yield from _emit(errors, "imleç ve tarayıcı yapılandırması doğru")
 
 
