@@ -832,8 +832,8 @@ def _(ctx):
             errors.append(f"{label}: kwinrc library={manifest.AURORAE_LIBRARY} olmalı")
         if cfg.get("[kwinrc][org.kde.kdecoration2]", "theme") != manifest.aurorae_theme(mode):
             errors.append(f"{label}: kwinrc theme={manifest.aurorae_theme(mode)} olmalı")
-        if cfg.get("[Wallpaper]", "Image") != manifest.wallpaper_url():
-            errors.append(f"{label}: [Wallpaper] Image={manifest.wallpaper_url()} olmalı")
+        if cfg.get("[Wallpaper]", "Image") != manifest.WALLPAPER_PACKAGE:
+            errors.append(f"{label}: [Wallpaper] Image={manifest.WALLPAPER_PACKAGE} olmalı (paket adı, yol değil)")
         if "[kwinrc][Plugins]" in cfg.groups:
             errors.append(f"{label}: [kwinrc][Plugins] grubu olmamalı")
     yield from _emit(errors, "global tema varsayılanları doğru")
