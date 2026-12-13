@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.0.13
+Version:        2.0.14
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -154,6 +154,10 @@ exit 0
 %doc README.md
 
 %changelog
+* Sun Dec 13 2026 Project Ro-ASD <contact@roasd.org> - 2.0.14-1
+- Dolphin and show-desktop icons keep a white glyph; with the default
+  accent the selected-text color is dark and the folder looked black
+
 * Sun Dec 13 2026 Project Ro-ASD <contact@roasd.org> - 2.0.13-1
 - Second color derived from the accent: RoTokens gains secondaryTint and
   tinted()/secondary(); widget cards take the accent's hue on Ro gray
