@@ -150,6 +150,7 @@ fi
 exit 0
 
 %files -f ro-theme.files
+# GTK titlebar buttons: /etc/xdg/plasma-workspace/env/ro-gtk-decoration-buttons.sh links the Ro SVGs
 %license LICENSE LICENSES/CC-BY-SA-4.0.txt LICENSES/ASSETS.md
 %doc README.md
 

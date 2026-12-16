@@ -119,6 +119,9 @@ INSTALL: tuple[Entry, ...] = (
     # Yeni hesabın ilk girişinde Keşfet'in güncelleme balonu bir gün bekler (Plasma açılışta kaynak olarak okur)
     Entry("platform/plasma/env/ro-discover-first-login.sh",
           "{sysconfdir}/xdg/plasma-workspace/env/ro-discover-first-login.sh", config=True, local=False),
+    # GTK titlebar buttons find the Ro decoration SVGs under the writable data dir (Plasma sources this at login)
+    Entry("platform/plasma/env/ro-gtk-decoration-buttons.sh",
+          "{sysconfdir}/xdg/plasma-workspace/env/ro-gtk-decoration-buttons.sh", config=True, local=False),
     Entry("platform/grub/ro", "{datadir}/grub/themes/ro", local=False),
     Entry("platform/plymouth/ro-theme", "{datadir}/plymouth/themes/ro-theme", local=False),
     Entry("platform/plasmalogin/20-ro-theme.conf", "{prefix}/lib/plasmalogin/plasmalogin.conf.d/20-ro-theme.conf",
@@ -436,6 +439,7 @@ SYSTEM_FILES = (
     "{libexecdir}/ro-theme/check-plasma-runtime",
     "{sysconfdir}/profile.d/ro-prompt.sh",
     "{sysconfdir}/xdg/plasma-workspace/env/ro-discover-first-login.sh",
+    "{sysconfdir}/xdg/plasma-workspace/env/ro-gtk-decoration-buttons.sh",
     "{datadir}/kconf_update/ro-theme-aurorae-plugin.upd",
     *(f"{{sysconfdir}}/xdg/{name}" for name in XDG_FILES),
 )
