@@ -29,7 +29,7 @@ safeAdd(bar, "org.kde.plasma.panelspacer");
 var tasks = safeAdd(bar, "org.kde.plasma.icontasks");
 if (tasks) {
     tasks.currentConfigGroup = ["General"];
-    tasks.writeConfig("launchers", "applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop,applications:org.mozilla.firefox.desktop,applications:systemsettings.desktop");
+    tasks.writeConfig("launchers", "applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop,applications:systemsettings.desktop");
     tasks.writeConfig("showOnlyCurrentScreen", "true");
     tasks.writeConfig("showOnlyCurrentDesktop", "false");
     tasks.writeConfig("groupingStrategy", "1");
