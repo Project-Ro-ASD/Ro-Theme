@@ -126,6 +126,8 @@ INSTALL: tuple[Entry, ...] = (
     Entry("platform/plymouth/ro-theme", "{datadir}/plymouth/themes/ro-theme", local=False),
     Entry("platform/plasmalogin/20-ro-theme.conf", "{prefix}/lib/plasmalogin/plasmalogin.conf.d/20-ro-theme.conf",
           local=False),
+    Entry("platform/systemd/plasmalogin.service.d/ro-plymouth.conf",
+          "{prefix}/lib/systemd/system/plasmalogin.service.d/ro-plymouth.conf", local=False),
     Entry("scripts/ro-grub-theme.sh", "{bindir}/ro-grub-theme", mode=0o755, rename=True, local=False),
     # Kurulu araçların kullandığı Python paketi (bin/ sarmalayıcıları buradan import eder)
     Entry("tools/rotheme", "{datadir}/ro-theme/lib/rotheme", local=False),
@@ -434,6 +436,7 @@ SYSTEM_FILES = (
     "{datadir}/ro-theme/wallpapers/login.jpg",
     "{datadir}/plymouth/themes/ro-theme/ro-theme.plymouth",
     "{prefix}/lib/plasmalogin/plasmalogin.conf.d/20-ro-theme.conf",
+    "{prefix}/lib/systemd/system/plasmalogin.service.d/ro-plymouth.conf",
     "{bindir}/ro-theme-diagnose",
     "{libexecdir}/ro-theme/apply-dark-defaults",
     "{libexecdir}/ro-theme/check-plasma-runtime",

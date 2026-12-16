@@ -120,6 +120,8 @@ def make_source(root: Path) -> Path:
     write(root / "platform/grub/ro/theme.txt", "title-text: Ro\n")
     write(root / "platform/plymouth/ro-theme/ro-theme.plymouth", "[Plymouth Theme]\nName=Ro\n")
     write(root / "platform/plasmalogin/20-ro-theme.conf", "[Greeter]\nWallpaperPlugin=org.kde.image\n")
+    write(root / "platform/systemd/plasmalogin.service.d/ro-plymouth.conf",
+          "[Unit]\nConflicts=plymouth-quit.service\n")
     write(root / "scripts/ro-grub-theme.sh", "#!/bin/sh\n", 0o755)
     for name in manifest.XDG_FILES:
         write(root / "platform/plasma/defaults/xdg" / name, XDG)

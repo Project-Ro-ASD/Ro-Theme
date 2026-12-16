@@ -69,6 +69,10 @@ if [ "${1:-}" = 1 ] && command -v plymouth-set-default-theme >/dev/null 2>&1; th
   fi
 fi
 
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl daemon-reload >/dev/null 2>&1 || true
+fi
+
 exit 0
 
 %posttrans
@@ -145,6 +149,10 @@ set +e
 
 if [ "${1:-}" = 0 ]; then
   rm -rf /var/lib/ro-theme
+fi
+
+if command -v systemctl >/dev/null 2>&1; then
+  systemctl daemon-reload >/dev/null 2>&1 || true
 fi
 
 exit 0
