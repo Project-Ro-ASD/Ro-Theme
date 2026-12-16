@@ -21,6 +21,7 @@ RECORD_IGNORE = {
     "/usr/share/plymouth/themes", "/usr/share/firefox", "/usr/share/firefox/defaults",
     "/usr/lib64/firefox", "/usr/lib64/firefox/defaults",
     "/usr/lib/plasmalogin", "/usr/lib/plasmalogin/plasmalogin.conf.d",
+    "/usr/lib/systemd", "/usr/lib/systemd/system",
 }
 
 
