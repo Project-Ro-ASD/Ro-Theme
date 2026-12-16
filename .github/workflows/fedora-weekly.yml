@@ -18,7 +18,7 @@ jobs:
     name: Fedora 44 weekly check
     runs-on: ubuntu-24.04
     container:
-      image: fedora:44
+      image: registry.fedoraproject.org/fedora:44
     timeout-minutes: 45
     steps:
       # ./ro rpm-build kaynak tarball'ı git archive ile üretir; checkout'un gerçek bir .git bırakması gerekir

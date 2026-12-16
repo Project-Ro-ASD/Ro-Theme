@@ -20,7 +20,7 @@ jobs:
     name: Fedora 44 RPM CI
     runs-on: ubuntu-24.04
     container:
-      image: fedora:44
+      image: registry.fedoraproject.org/fedora:44
     timeout-minutes: 45
 
     steps:
