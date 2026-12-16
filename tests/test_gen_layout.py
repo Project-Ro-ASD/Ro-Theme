@@ -29,6 +29,14 @@ class LayoutTest(unittest.TestCase):
         for path in self.global_layouts:
             self.assertIn(path, self.files)
 
+    def test_tarayici_secilmeden_panelde_yalniz_temel_uygulamalar_var(self):
+        expected = ["applications:org.kde.dolphin.desktop", "applications:org.kde.konsole.desktop",
+                    "applications:systemsettings.desktop"]
+        for path in (self.template, *self.global_layouts):
+            with self.subTest(path=path):
+                entries = re.findall(r'writeConfig\("launchers", "([^"]*)"\)', self.files[path].decode())
+                self.assertEqual(entries, [",".join(expected)])
+
     def test_sablon_panel_silmez(self):
         text = self.files[self.template].decode()
         self.assertNotIn(".remove()", text)

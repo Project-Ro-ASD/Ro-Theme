@@ -180,7 +180,7 @@ PANEL = {
     "launcher": ("org.ro.launcher", "org.kde.plasma.kickoff"),   # ilki varsa o, yoksa ikincisi
     "launcher_icon": "start-here",
     "task_launchers": ("org.kde.dolphin.desktop", "org.kde.konsole.desktop",
-                       "org.mozilla.firefox.desktop", "systemsettings.desktop"),
+                       "systemsettings.desktop"),
     "tray_items": ("org.kde.plasma.networkmanagement", "org.kde.plasma.bluetooth", "org.kde.plasma.volume",
                    "org.kde.plasma.notifications", "org.kde.plasma.battery"),
     # Ro Control Center kuruluysa tepsinin yanına gelir (TEP-06, 2026-12-08). Karşıladığı öğeler KDE
