@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     container:
-      image: fedora:44
+      image: registry.fedoraproject.org/fedora:44
 
     steps:
       # actions/checkout git yoksa depoyu .git olmadan indirir; etiket doğrulaması (git rev-parse) için git önce kurulur.
