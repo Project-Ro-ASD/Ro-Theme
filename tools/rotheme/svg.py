@@ -218,12 +218,18 @@ def color_scheme_rules(
     extra_tasks: bool = False,
     *,
     background: str | None = None,
+    highlighted_text: bool = False,
+    negative_text: bool = False,
 ) -> list[str]:
     rows: list[tuple[str, str]] = []
     if background is not None:
         rows.append(("Background", background))
     if extra_tasks:
         rows.extend((("HighlightedText", colors.selectionText), ("NeutralText", colors.neutral), ("PositiveText", colors.positive)))
+    elif highlighted_text:
+        rows.append(("HighlightedText", colors.selectionText))
+    if negative_text:
+        rows.append(("NegativeText", colors.negative))
     rows.extend((
         ("Text", colors.text),
         ("ViewBackground", colors.surface),

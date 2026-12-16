@@ -1,6 +1,7 @@
 [General]
 ActiveTextColor=237,238,240
 InactiveTextColor=180,181,185
+FollowColorScheme=true
 TitleAlignment=Center
 TitleVerticalAlignment=Center
 UseTextShadow=false

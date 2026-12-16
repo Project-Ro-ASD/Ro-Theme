@@ -142,6 +142,7 @@ class AuroraeTest(unittest.TestCase):
             rc = str(self.files[f"{base}/{theme_id}rc"])
             self.assertIn("[General]", rc)
             self.assertIn("[Layout]", rc)
+            self.assertIn("FollowColorScheme=true", rc)
             self.assertIn(f"PaddingTop={int(self.tokens.spacing.windowShadow)}", rc)
             self.assertRegex(rc, r"(?m)^TitleEdgeTop=\d+$")
             self.assertNotIn("BorderTop=", rc)
@@ -164,6 +165,47 @@ class AuroraeTest(unittest.TestCase):
                 for state in aurorae.BUTTON_STATES:
                     self.assertIn(state, btn_ids)
                 self.assertIn('rx="', btn_text)
+
+    def test_color_scheme_classes_and_defaults(self):
+        for mode, (theme_id, _, _, _) in manifest.THEMES.items():
+            c = self.tokens.colors(mode)
+            base = f"platform/kwin/aurorae/{theme_id}"
+            dec_text = str(self.files[f"{base}/decoration.svg"])
+            self.assertIn('id="current-color-scheme"', dec_text)
+            self.assertIn(f".ColorScheme-Background {{ color:{c.bg.lower()}; }}", dec_text)
+            self.assertNotIn(f'fill="{c.bg}"', dec_text)
+            self.assertIn(f'fill="{c.border}"', dec_text)
+            dec_root = ET.fromstring(dec_text)
+            bg_shapes = [el for el in dec_root.iter() if el.attrib.get("class") == "ColorScheme-Background"]
+            self.assertGreater(len(bg_shapes), 0)
+            for el in bg_shapes:
+                self.assertEqual(el.attrib.get("fill"), "currentColor")
+            self.assertFalse(any(el.attrib.get("class") for el in dec_root.iter() if el.attrib.get("fill") == c.border))
+
+            for kind in ("close", "minimize", "maximize", "restore"):
+                btn_text = str(self.files[f"{base}/{kind}.svg"])
+                self.assertIn('id="current-color-scheme"', btn_text)
+                for cls, value in (("Background", c.bg), ("Text", c.text), ("HighlightedText", c.selectionText), ("NegativeText", c.negative)):
+                    self.assertIn(f".ColorScheme-{cls} {{ color:{value.lower()}; }}", btn_text)
+                self.assertNotIn(f'fill="{c.text}"', btn_text)
+                self.assertNotIn(f'stroke="{c.text}"', btn_text)
+                root = ET.fromstring(btn_text)
+                by_id = {el.attrib["id"]: el for el in root.iter() if "id" in el.attrib}
+                hover_rect = next(el for el in by_id["hover-center"] if _local(el.tag) == "rect" and el.attrib.get("class"))
+                hover_path = next(el for el in by_id["hover-center"] if _local(el.tag) == "path")
+                active_path = next(el for el in by_id["active-center"] if _local(el.tag) == "path")
+                self.assertEqual(active_path.attrib.get("stroke"), c.textSecondary)
+                self.assertNotIn("class", active_path.attrib)
+                self.assertEqual(hover_path.attrib.get("stroke"), "currentColor")
+                self.assertEqual(hover_rect.attrib.get("fill"), "currentColor")
+                if kind == "close":
+                    self.assertEqual(hover_rect.attrib.get("class"), "ColorScheme-NegativeText")
+                    self.assertEqual(hover_path.attrib.get("class"), "ColorScheme-HighlightedText")
+                    self.assertNotIn(f'fill="{c.negative}"', btn_text)
+                    self.assertNotIn(f'stroke="{c.selectionText}"', btn_text)
+                else:
+                    self.assertEqual(hover_rect.attrib.get("class"), "ColorScheme-Text")
+                    self.assertEqual(hover_path.attrib.get("class"), "ColorScheme-Text")
 
     def test_geometry_precondition_guard(self):
         with tempfile.TemporaryDirectory() as d:
