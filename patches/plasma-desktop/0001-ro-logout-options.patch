@@ -1,0 +1,182 @@
+diff --git a/desktoppackage/contents/logout/Logout.qml b/desktoppackage/contents/logout/Logout.qml
+--- a/desktoppackage/contents/logout/Logout.qml
++++ b/desktoppackage/contents/logout/Logout.qml
+@@ -9,6 +9,7 @@
+ import QtQuick.Window
+ 
+ import org.kde.kirigami as Kirigami
++import org.ro.theme as RoTheme
+ 
+ import "timer.js" as AutoTriggerTimer
+ import "controlsowner.js" as ControlsOwner
+@@ -36,6 +37,10 @@
+     function hibernateRequested() {
+         root.suspendRequested(4);
+     }
++
++    // Ro: seçenek prototipleri; dağıtım varsayılanı olarak seçilmedi.
++    property string roButtonShape: "rounded"
++    property bool roCountdownArc: false
+ 
+     property real timeout: 30
+     property real remainingTime: root.timeout
+@@ -111,11 +116,8 @@
+     Rectangle {
+         id: backgroundRect
+         anchors.fill: parent
+-        // Intentionally hardcoded because any other color looks terrible here.
+-        // Any bug reports about illegible text or icons should be considered
+-        // a color scheme error and sent back to the user or their distro.
+-        color: "black"
+-        opacity: 0.85
++        color: Kirigami.Theme.backgroundColor
++        opacity: RoTheme.RoTokens.opacityGlass
+     }
+     MouseArea {
+         anchors.fill: parent
+diff --git a/desktoppackage/contents/logout/LogoutButton.qml b/desktoppackage/contents/logout/LogoutButton.qml
+--- a/desktoppackage/contents/logout/LogoutButton.qml
++++ b/desktoppackage/contents/logout/LogoutButton.qml
+@@ -8,11 +8,33 @@
+ import QtQuick.Layouts
+ 
+ import org.kde.kirigami as Kirigami
++import org.ro.theme as RoTheme
+ 
+ import org.kde.breeze.components
+ import "timer.js" as AutoTriggerTimer
+ 
+ ActionButton {
++    id: roButton
++    property string roShape: "rounded"
++
++    Accessible.name: text.replace(/&/g, "")
++    Accessible.role: Accessible.Button
++
++    background: Rectangle {
++        implicitWidth: roButton.icon.width + RoTheme.RoTokens.spaceXs * 2
++                       + (roButton.roShape === "circle" ? 0 : RoTheme.RoTokens.spaceXl * 2)
++        implicitHeight: roButton.icon.height + RoTheme.RoTokens.spaceXs * 2
++        width: implicitWidth
++        height: implicitHeight
++        radius: roButton.roShape === "rounded" ? RoTheme.RoTokens.radiusMd : height / 2
++        color: Qt.alpha(Kirigami.Theme.textColor,
++                        roButton.down ? RoTheme.RoTokens.opacityMixPressed
++                        : roButton.hovered || roButton.activeFocus ? RoTheme.RoTokens.opacityHover
++                        : RoTheme.RoTokens.opacityMixCard)
++        border.width: roButton.activeFocus ? RoTheme.RoTokens.borderWidth * 2 : 0
++        border.color: Kirigami.Theme.focusColor
++    }
++
+     // otherwise the Button color group is used
+     // and text legibility is broken with light themes
+     // which set their own color scheme
+diff --git a/desktoppackage/contents/logout/LogoutControls.qml b/desktoppackage/contents/logout/LogoutControls.qml
+--- a/desktoppackage/contents/logout/LogoutControls.qml
++++ b/desktoppackage/contents/logout/LogoutControls.qml
+@@ -10,6 +10,7 @@
+ import org.kde.plasma.components as PlasmaComponents
+ import org.kde.coreaddons as KCoreAddons
+ import org.kde.kirigami as Kirigami
++import org.ro.theme as RoTheme
+ 
+ import org.kde.breeze.components
+ 
+@@ -79,6 +80,33 @@
+ 
+         height: Math.max(implicitHeight, Kirigami.Units.gridUnit * 10)
+         width: Math.max(implicitWidth, Kirigami.Units.gridUnit * 16)
++
++        Canvas {
++            id: roCountdown
++            Layout.preferredWidth: RoTheme.RoTokens.spaceXl * 2
++            Layout.preferredHeight: RoTheme.RoTokens.spaceXl * 2
++            Layout.alignment: Qt.AlignHCenter
++            visible: controls.hostRoot.countingDown && controls.hostRoot.roCountdownArc
++            readonly property color arcColor: Kirigami.Theme.focusColor
++            onArcColorChanged: requestPaint()
++            onVisibleChanged: requestPaint()
++            Connections {
++                target: controls.hostRoot
++                function onRemainingTimeChanged() { roCountdown.requestPaint(); }
++            }
++            onPaint: {
++                const ctx = getContext("2d");
++                ctx.reset();
++                ctx.lineWidth = RoTheme.RoTokens.borderWidth * 2;
++                ctx.strokeStyle = arcColor;
++                ctx.lineCap = "round";
++                const fraction = Math.max(0, Math.min(1, controls.hostRoot.remainingTime / controls.hostRoot.timeout));
++                ctx.beginPath();
++                ctx.arc(width / 2, height / 2, width / 2 - ctx.lineWidth,
++                        -Math.PI / 2, -Math.PI / 2 + fraction * Math.PI * 2);
++                ctx.stroke();
++            }
++        }
+ 
+         PlasmaComponents.Label {
+             font.pointSize: Kirigami.Theme.defaultFont.pointSize + 1
+@@ -183,6 +211,7 @@
+             columns: singleRowWidth < controls.width ? buttonCount : Math.ceil(buttonCount / 2)
+ 
+             LogoutButton {
++                roShape: controls.hostRoot.roButtonShape
+                 id: suspendButton
+                 objectName: "suspendButton"
+                 icon.name: "system-suspend"
+@@ -194,6 +223,7 @@
+                 visible: spdMethods.SuspendState && controls.showAllOptions
+             }
+             LogoutButton {
++                roShape: controls.hostRoot.roButtonShape
+                 id: hibernateButton
+                 objectName: "hibernateButton"
+                 icon.name: "system-suspend-hibernate"
+@@ -205,6 +235,7 @@
+                 visible: spdMethods.HibernateState && controls.showAllOptions
+             }
+             LogoutButton {
++                roShape: controls.hostRoot.roButtonShape
+                 id: rebootButton
+                 objectName: "rebootButton"
+                 icon.name: softwareUpdatePending ? "system-reboot-update" : "system-reboot"
+@@ -229,6 +260,7 @@
+                 visible: maysd && (sdtype === ShutdownType.ShutdownTypeReboot || controls.showAllOptions)
+             }
+             LogoutButton {
++                roShape: controls.hostRoot.roButtonShape
+                 id: rebootWithoutUpdatesButton
+                 objectName: "rebootWithoutUpdatesButton"
+                 icon.name: "system-reboot"
+@@ -242,6 +274,7 @@
+                 visible: maysd && softwareUpdatePending && (sdtype === ShutdownType.ShutdownTypeReboot || controls.showAllOptions)
+             }
+             LogoutButton {
++                roShape: controls.hostRoot.roButtonShape
+                 id: shutdownButton
+                 objectName: "shutdownButton"
+                 icon.name: softwareUpdatePending ? "system-shutdown-update" : "system-shutdown"
+@@ -266,6 +299,7 @@
+                 visible: maysd && (sdtype === ShutdownType.ShutdownTypeHalt || controls.showAllOptions)
+             }
+             LogoutButton {
++                roShape: controls.hostRoot.roButtonShape
+                 id: shutdownWithoutUpdatesButton
+                 objectName: "shutdownWithoutUpdatesButton"
+                 icon.name: "system-shutdown"
+@@ -280,6 +314,7 @@
+                 visible: maysd && softwareUpdatePending && (sdtype === ShutdownType.ShutdownTypeHalt || controls.showAllOptions)
+             }
+             LogoutButton {
++                roShape: controls.hostRoot.roButtonShape
+                 id: logoutButton
+                 objectName: "logoutButton"
+                 icon.name: "system-log-out"
+@@ -292,6 +327,7 @@
+                 visible: canLogout && (sdtype === ShutdownType.ShutdownTypeNone || controls.showAllOptions)
+             }
+             LogoutButton {
++                roShape: controls.hostRoot.roButtonShape
+                 id: cancelButton
+                 objectName: "cancelButton"
+                 icon.name: "dialog-cancel"
