@@ -1,0 +1,103 @@
+#!/bin/sh
+# Keep the plasmalogin greeter language in step with /etc/locale.conf.
+# Runs as root before every greeter start and from the path unit on locale changes.
+# Test overrides: RO_LOCALE_CONF, RO_PLASMALOGIN_HOME, RO_SKIP_CHOWN.
+set +e
+
+LOCALE_CONF="${RO_LOCALE_CONF:-/etc/locale.conf}"
+PLASMALOGIN_HOME="${RO_PLASMALOGIN_HOME:-/var/lib/plasmalogin}"
+CONFIG_DIR="$PLASMALOGIN_HOME/.config"
+CONFIG_FILE="$CONFIG_DIR/plasma-localerc"
+
+[ -r "$LOCALE_CONF" ] || exit 0
+
+TARGET_LANG=
+while IFS= read -r line || [ -n "$line" ]; do
+    line=$(printf '%s' "$line" | tr -d '\r')
+    case "$line" in
+        ''|'#'*) continue ;;
+    esac
+    trimmed=$(printf '%s' "$line" | sed 's/^[[:space:]]*//')
+    case "$trimmed" in
+        LANG=*)
+            value=${trimmed#LANG=}
+            # Strip trailing whitespace and matching quotes.
+            value=$(printf '%s' "$value" | sed 's/[[:space:]]*$//')
+            case "$value" in
+                \"*\") value=${value#\"}; value=${value%\"} ;;
+                \'*\') value=${value#\'}; value=${value%\'} ;;
+            esac
+            TARGET_LANG=$value
+            ;;
+    esac
+done < "$LOCALE_CONF"
+
+[ -n "$TARGET_LANG" ] || exit 0
+
+base=${TARGET_LANG%%.*}
+base=${base%%@*}
+LANGUAGE_VALUE=${base%%_*}
+[ -n "$LANGUAGE_VALUE" ] || LANGUAGE_VALUE=$base
+
+mkdir -p "$CONFIG_DIR" 2>/dev/null || exit 0
+
+written=0
+if command -v kwriteconfig6 >/dev/null 2>&1; then
+    if kwriteconfig6 --file "$CONFIG_FILE" --group Formats --key LANG "$TARGET_LANG" 2>/dev/null \
+       && kwriteconfig6 --file "$CONFIG_FILE" --group Translations --key LANGUAGE "$LANGUAGE_VALUE" 2>/dev/null; then
+        written=1
+    fi
+fi
+
+if [ "$written" -eq 0 ]; then
+    tmp="$CONFIG_FILE.ro-tmp.$$"
+    if awk -v lang="$TARGET_LANG" -v language="$LANGUAGE_VALUE" '
+        function flush_group() {
+            if (in_formats && !seen_lang) { print "LANG=" lang; seen_lang=1 }
+            if (in_trans && !seen_language) { print "LANGUAGE=" language; seen_language=1 }
+            in_formats=0; in_trans=0
+        }
+        BEGIN { in_formats=0; in_trans=0; seen_lang=0; seen_language=0; seen_formats=0; seen_translations=0 }
+        {
+            line=$0
+            sub(/\r$/, "", line)
+            trimmed=line
+            sub(/^[ \t]+/, "", trimmed)
+            sub(/[ \t]+$/, "", trimmed)
+            if (trimmed ~ /^\[.*\]$/) {
+                flush_group()
+                if (trimmed == "[Formats]") { in_formats=1; seen_formats=1 }
+                else if (trimmed == "[Translations]") { in_trans=1; seen_translations=1 }
+                print $0
+                next
+            }
+            if (in_formats && line ~ /^[ \t]*LANG[ \t]*=/) {
+                if (!seen_lang) { print "LANG=" lang; seen_lang=1 }
+                next
+            }
+            if (in_trans && line ~ /^[ \t]*LANGUAGE[ \t]*=/) {
+                if (!seen_language) { print "LANGUAGE=" language; seen_language=1 }
+                next
+            }
+            print $0
+        }
+        END {
+            flush_group()
+            if (!seen_formats) { print "[Formats]"; print "LANG=" lang }
+            else if (!seen_lang) { print "LANG=" lang }
+            if (!seen_translations) { print "[Translations]"; print "LANGUAGE=" language }
+            else if (!seen_language) { print "LANGUAGE=" language }
+        }
+    ' "$CONFIG_FILE" > "$tmp" 2>/dev/null; then
+        mv -f "$tmp" "$CONFIG_FILE" 2>/dev/null || rm -f "$tmp" 2>/dev/null
+    else
+        rm -f "$tmp" 2>/dev/null
+    fi
+fi
+
+chmod 0644 "$CONFIG_FILE" 2>/dev/null
+if [ -z "${RO_SKIP_CHOWN:-}" ] && id -u plasmalogin >/dev/null 2>&1; then
+    chown plasmalogin:plasmalogin "$CONFIG_DIR" "$CONFIG_FILE" 2>/dev/null
+fi
+
+exit 0
