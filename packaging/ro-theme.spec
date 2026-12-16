@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.0.18
+Version:        2.0.19
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -31,7 +31,7 @@ Requires:       plymouth-plugin-two-step
 Requires:       python3
 Requires:       rsms-inter-fonts
 # WD-25: Ro Dark and Ro Light are drawn by the org.ro.kwin.aurorae plugin (Ro-KDE-KWin)
-Requires:       ro-kwin-aurorae
+Requires:       ro-kwin-aurorae >= 0.1.3
 
 Recommends:     ro-widgets
 Recommends:     ro-style
@@ -155,6 +155,10 @@ exit 0
 %doc README.md
 
 %changelog
+* Wed Dec 16 2026 Project Ro-ASD <contact@roasd.org> - 2.0.19-1
+- Title bar and window buttons follow the colour scheme (needs
+  ro-kwin-aurorae 0.1.3 for the caption colour and live refresh)
+
 * Wed Dec 16 2026 Project Ro-ASD <contact@roasd.org> - 2.0.18-1
 - Panel, popups and tooltips follow the colour scheme: with the Ro Light
   scheme on the Ro Dark Plasma theme the panel is light and stays readable
