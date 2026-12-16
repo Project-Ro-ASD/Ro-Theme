@@ -213,8 +213,15 @@ def shadow_gradients(
     return lines
 
 
-def color_scheme_style(colors: Group, extra_tasks: bool = False) -> list[str]:
+def color_scheme_rules(
+    colors: Group,
+    extra_tasks: bool = False,
+    *,
+    background: str | None = None,
+) -> list[str]:
     rows: list[tuple[str, str]] = []
+    if background is not None:
+        rows.append(("Background", background))
     if extra_tasks:
         rows.extend((("HighlightedText", colors.selectionText), ("NeutralText", colors.neutral), ("PositiveText", colors.positive)))
     rows.extend((
@@ -227,12 +234,19 @@ def color_scheme_style(colors: Group, extra_tasks: bool = False) -> list[str]:
         ("Highlight", colors.accent),
     ))
     return [
-        "  <defs>",
         '  <style id="current-color-scheme" type="text/css">',
         *(f"    .ColorScheme-{role} {{ color:{val.lower()}; }}" for role, val in rows),
         "  </style>",
-        "  </defs>",
     ]
+
+
+def color_scheme_style(
+    colors: Group,
+    extra_tasks: bool = False,
+    *,
+    background: str | None = None,
+) -> list[str]:
+    return ["  <defs>", *color_scheme_rules(colors, extra_tasks=extra_tasks, background=background), "  </defs>"]
 
 
 def group(gid: str, children: Iterable[str], *, transform: str | None = None) -> str:
