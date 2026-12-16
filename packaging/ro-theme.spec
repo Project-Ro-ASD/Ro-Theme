@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.0.19
+Version:        2.0.20
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -163,6 +163,11 @@ exit 0
 %doc README.md
 
 %changelog
+* Thu Dec 17 2026 Project Ro-ASD <contact@roasd.org> - 2.0.20-1
+- Boot splash stays on screen until the login screen starts
+  (plasmalogin.service drop-in: plymouth deactivate, delayed
+  plymouth quit --retain-splash); closes the ~2.4 s black gap
+
 * Wed Dec 16 2026 Project Ro-ASD <contact@roasd.org> - 2.0.19-1
 - Title bar and window buttons follow the colour scheme (needs
   ro-kwin-aurorae 0.1.3 for the caption colour and live refresh)
