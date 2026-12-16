@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.0.20
+Version:        2.2.0
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -163,6 +163,11 @@ exit 0
 %doc README.md
 
 %changelog
+* Thu Dec 17 2026 Project Ro-ASD <contact@roasd.org> - 2.2.0-1
+- Login screen follows the system language: ro-plasmalogin-locale writes
+  LANG from /etc/locale.conf to the greeter's plasma-localerc before each
+  greeter start and when locale.conf changes (Ro-Plasma-Setup#29)
+
 * Thu Dec 17 2026 Project Ro-ASD <contact@roasd.org> - 2.0.20-1
 - Boot splash stays on screen until the login screen starts
   (plasmalogin.service drop-in: plymouth deactivate, delayed
