@@ -114,6 +114,7 @@ def make_source(root: Path) -> Path:
     write(root / "platform/firefox/ro-theme.cfg", "//\n")
     write(root / "platform/shell/ro-prompt.sh", "#\n")
     write(root / "platform/plasma/env/ro-discover-first-login.sh", "#\n")
+    write(root / "platform/plasma/env/ro-gtk-decoration-buttons.sh", "#\n")
     write(root / "platform/kconf_update/ro-theme-aurorae-plugin.upd", "Version=6\n")
     write(root / "platform/kconf_update/ro-theme-aurorae-plugin.sh", "#\n")
     write(root / "platform/grub/ro/theme.txt", "title-text: Ro\n")
