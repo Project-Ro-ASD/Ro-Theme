@@ -22,6 +22,7 @@ RECORD_IGNORE = {
     "/usr/lib64/firefox", "/usr/lib64/firefox/defaults",
     "/usr/lib/plasmalogin", "/usr/lib/plasmalogin/plasmalogin.conf.d",
     "/usr/lib/systemd", "/usr/lib/systemd/system",
+    "/usr/lib/systemd/system/paths.target.wants",
 }
 
 

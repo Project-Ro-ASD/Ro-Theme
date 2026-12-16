@@ -1,0 +1,6 @@
+[Unit]
+Description=Update plasmalogin greeter locale from /etc/locale.conf
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/ro-theme/ro-plasmalogin-locale

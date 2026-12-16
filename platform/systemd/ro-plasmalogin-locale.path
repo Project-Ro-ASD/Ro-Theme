@@ -1,0 +1,8 @@
+[Unit]
+Description=Update plasmalogin greeter locale when the system locale changes
+
+[Path]
+PathChanged=/etc/locale.conf
+
+[Install]
+WantedBy=paths.target

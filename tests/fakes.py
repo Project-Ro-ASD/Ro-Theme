@@ -120,8 +120,20 @@ def make_source(root: Path) -> Path:
     write(root / "platform/grub/ro/theme.txt", "title-text: Ro\n")
     write(root / "platform/plymouth/ro-theme/ro-theme.plymouth", "[Plymouth Theme]\nName=Ro\n")
     write(root / "platform/plasmalogin/20-ro-theme.conf", "[Greeter]\nWallpaperPlugin=org.kde.image\n")
+    write(root / "platform/plasmalogin/ro-plasmalogin-locale", "#!/bin/sh\n", 0o755)
     write(root / "platform/systemd/plasmalogin.service.d/ro-plymouth.conf",
           "[Unit]\nConflicts=plymouth-quit.service\n")
+    write(root / "platform/systemd/plasmalogin.service.d/ro-locale.conf",
+          "[Service]\nExecStartPre=-/usr/libexec/ro-theme/ro-plasmalogin-locale\n")
+    write(root / "platform/systemd/ro-plasmalogin-locale.path",
+          "[Path]\nPathChanged=/etc/locale.conf\n")
+    write(root / "platform/systemd/ro-plasmalogin-locale.service",
+          "[Service]\nExecStart=/usr/libexec/ro-theme/ro-plasmalogin-locale\n")
+    wants = root / "platform/systemd/paths.target.wants"
+    wants.mkdir(parents=True, exist_ok=True)
+    wants_link = wants / "ro-plasmalogin-locale.path"
+    if not wants_link.is_symlink() and not wants_link.exists():
+        wants_link.symlink_to("../ro-plasmalogin-locale.path")
     write(root / "scripts/ro-grub-theme.sh", "#!/bin/sh\n", 0o755)
     for name in manifest.XDG_FILES:
         write(root / "platform/plasma/defaults/xdg" / name, XDG)
