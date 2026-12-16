@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.0.17
+Version:        2.0.18
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -155,6 +155,13 @@ exit 0
 %doc README.md
 
 %changelog
+* Wed Dec 16 2026 Project Ro-ASD <contact@roasd.org> - 2.0.18-1
+- Panel, popups and tooltips follow the colour scheme: with the Ro Light
+  scheme on the Ro Dark Plasma theme the panel is light and stays readable
+- GTK applications draw the Ro window buttons (links to the Ro Aurorae
+  button SVGs under the user's data directory at login)
+- Panel layouts no longer pin Firefox when no browser is installed
+
 * Wed Dec 16 2026 Project Ro-ASD <contact@roasd.org> - 2.0.17-1
 - The secondary colour setting is available in RoTokens
 - SVG versions of the Ro-ASD logo added to the brand assets
