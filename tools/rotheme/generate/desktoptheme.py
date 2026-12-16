@@ -136,21 +136,34 @@ def _nine_patch_state(
     return out
 
 
-def _frame_svg(fill: str, opacity: float, r: float, padding: float, shadow: float, shadow_alpha: float) -> str:
+def _frame_svg(
+    opacity: float,
+    r: float,
+    padding: float,
+    shadow: float,
+    shadow_alpha: float,
+    *,
+    colors: Group,
+    cls: str = "ViewBackground",
+) -> str:
+    # Plasma recolours the class from the colour scheme; View/Button match c.surface/c.surfaceAlt in Ro's own schemes
     e, op_str = svg.EDGE, str(float(opacity))
     box = 2 * r + e
     hx, sx, sy, sr = box + 8, box + 48, 48, r + shadow
-    defs = svg.shadow_gradients("ro-shadow", sx + sr, sx + sr + e, sy + sr, sy + sr + e, r, shadow, shadow_alpha)
+    defs = [
+        *svg.color_scheme_rules(colors),
+        *svg.shadow_gradients("ro-shadow", sx + sr, sx + sr + e, sy + sr, sy + sr + e, r, shadow, shadow_alpha),
+    ]
     body = [
-        svg.group("topleft", [svg.quadrant("topleft", r, r, r, fill=fill, opacity=op_str)]),
-        svg.group("topright", [svg.quadrant("topright", r + e, r, r, fill=fill, opacity=op_str)]),
-        svg.group("bottomleft", [svg.quadrant("bottomleft", r, r + e, r, fill=fill, opacity=op_str)]),
-        svg.group("bottomright", [svg.quadrant("bottomright", r + e, r + e, r, fill=fill, opacity=op_str)]),
-        svg.group("top", [svg.rect(r, 0, e, r, fill=fill, opacity=op_str)]),
-        svg.group("bottom", [svg.rect(r, r + e, e, r, fill=fill, opacity=op_str)]),
-        svg.group("left", [svg.rect(0, r, r, e, fill=fill, opacity=op_str)]),
-        svg.group("right", [svg.rect(r + e, r, r, e, fill=fill, opacity=op_str)]),
-        svg.group("center", [svg.rect(r, r, e, e, fill=fill, opacity=op_str)]),
+        svg.group("topleft", [svg.quadrant("topleft", r, r, r, cls=cls, opacity=op_str)]),
+        svg.group("topright", [svg.quadrant("topright", r + e, r, r, cls=cls, opacity=op_str)]),
+        svg.group("bottomleft", [svg.quadrant("bottomleft", r, r + e, r, cls=cls, opacity=op_str)]),
+        svg.group("bottomright", [svg.quadrant("bottomright", r + e, r + e, r, cls=cls, opacity=op_str)]),
+        svg.group("top", [svg.rect(r, 0, e, r, cls=cls, opacity=op_str)]),
+        svg.group("bottom", [svg.rect(r, r + e, e, r, cls=cls, opacity=op_str)]),
+        svg.group("left", [svg.rect(0, r, r, e, cls=cls, opacity=op_str)]),
+        svg.group("right", [svg.rect(r + e, r, r, e, cls=cls, opacity=op_str)]),
+        svg.group("center", [svg.rect(r, r, e, e, cls=cls, opacity=op_str)]),
         svg.rect(hx, 0, 1, padding, id="hint-top-margin", opacity=0, indent="  "),
         svg.rect(hx + 4, 0, 1, padding, id="hint-bottom-margin", opacity=0, indent="  "),
         svg.rect(hx + 8, 0, padding, 1, id="hint-left-margin", opacity=0, indent="  "),
@@ -565,12 +578,13 @@ def _arrows_svg(t: Tokens, c: Group) -> str:
 def _theme_svgs(t: Tokens, theme: str) -> dict[str, str]:
     c = t.colors(theme)
     glass, solid, sh_alpha = t.opacity.glass, t.opacity.get("solid", 1.0), t.opacity.popupShadow
-    dialog_glass = _frame_svg(c.surface, glass, t.radius.popup, t.spacing.popupPadding, t.spacing.popupShadow, sh_alpha)
-    dialog_solid = _frame_svg(c.surface, solid, t.radius.popup, t.spacing.popupPadding, t.spacing.popupShadow, sh_alpha)
-    widget_glass = _frame_svg(c.surface, glass, t.radius.widget, t.spacing.popupPadding, t.spacing.popupShadow, sh_alpha)
-    panel_glass = _frame_svg(c.surface, glass, t.radius.panel, t.spacing.xs, t.spacing.panelShadow, sh_alpha)
-    panel_solid = _frame_svg(c.surface, solid, t.radius.panel, t.spacing.xs, t.spacing.panelShadow, sh_alpha)
-    tooltip = _frame_svg(c.surfaceAlt, solid, t.radius.sm, t.spacing.sm, t.spacing.panelShadow, sh_alpha)
+    dialog_glass = _frame_svg(glass, t.radius.popup, t.spacing.popupPadding, t.spacing.popupShadow, sh_alpha, colors=c)
+    dialog_solid = _frame_svg(solid, t.radius.popup, t.spacing.popupPadding, t.spacing.popupShadow, sh_alpha, colors=c)
+    widget_glass = _frame_svg(glass, t.radius.widget, t.spacing.popupPadding, t.spacing.popupShadow, sh_alpha, colors=c)
+    panel_glass = _frame_svg(glass, t.radius.panel, t.spacing.xs, t.spacing.panelShadow, sh_alpha, colors=c)
+    panel_solid = _frame_svg(solid, t.radius.panel, t.spacing.xs, t.spacing.panelShadow, sh_alpha, colors=c)
+    tooltip = _frame_svg(solid, t.radius.sm, t.spacing.sm, t.spacing.panelShadow, sh_alpha, colors=c,
+                         cls="ButtonBackground")
     bar_meter = _bar_meter_svg(t, c)
     return {
         "dialogs/background.svg": dialog_glass,

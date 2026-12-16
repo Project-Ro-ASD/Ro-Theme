@@ -62,14 +62,25 @@ class DesktopThemeSvgTest(unittest.TestCase):
                 by_id = {el.attrib["id"]: el for el in root.iter() if "id" in el.attrib}
                 self.assertEqual(_local(by_id["center"].tag), "g", rel_svg)
                 self.assertEqual(_local(by_id["topleft"].tag), "g", rel_svg)
-                self.assertNotIn("ColorScheme-", text, rel_svg)
+                self.assertIn('id="current-color-scheme"', text, rel_svg)
+                mode = next(k for k, v in manifest.THEMES.items() if v[0] == theme_id)
+                colors = self.tokens.colors(mode)
+                # View/ButtonBackground default to the Ro surfaces, so Ro's own schemes render unchanged
+                cls = "ColorScheme-ButtonBackground" if rel_svg.endswith("tooltip.svg") else "ColorScheme-ViewBackground"
+                default_fill = (colors.surfaceAlt if rel_svg.endswith("tooltip.svg") else colors.surface).lower()
+                self.assertIn(f".{cls} {{ color:{default_fill}; }}", text, rel_svg)
                 for part in ("topleft", "topright", "bottomleft", "bottomright", "top", "bottom", "left", "right"):
                     shapes = [ch for ch in by_id[part] if _local(ch.tag) in ("rect", "path")]
                     self.assertLessEqual(len(shapes), 1, f"{rel_svg}: {part}")
+                    self.assertEqual(shapes[0].attrib.get("class"), cls, f"{rel_svg}: {part}")
+                    self.assertEqual(shapes[0].attrib.get("fill"), "currentColor", f"{rel_svg}: {part}")
                 for corner in ("topleft", "topright", "bottomleft", "bottomright"):
                     self.assertIn(" A ", by_id[corner][0].attrib.get("d", ""), f"{rel_svg}: {corner}")
+                center_shape = by_id["center"][0]
+                self.assertEqual(center_shape.attrib.get("class"), cls, f"{rel_svg}: center")
+                self.assertEqual(center_shape.attrib.get("fill"), "currentColor", f"{rel_svg}: center")
                 expected_op = solid_str if (rel_svg.startswith("solid/") or rel_svg.endswith("tooltip.svg")) else glass_str
-                self.assertEqual(by_id["center"][0].attrib.get("fill-opacity"), expected_op, rel_svg)
+                self.assertEqual(center_shape.attrib.get("fill-opacity"), expected_op, rel_svg)
 
     def test_controls_and_lineedit_pst22(self):
         for theme_id, _, _, _ in manifest.THEMES.values():
