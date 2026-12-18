@@ -6,6 +6,7 @@ HEADER = """// SPDX-FileCopyrightText: Project Ro-ASD
 pragma Singleton
 import QtCore
 import QtQuick
+import org.kde.kirigami as Kirigami
 
 // Ro tasarım token'ları (QML). ./ro generate tarafından core/tokens'tan ÜRETİLİR, elle düzenlenmez.
 // WGT-02: ro-theme paketi bu dosyayı /usr/share/ro-theme/qml/RoTokens.qml olarak kurar. ro-widgets derlenirken
@@ -78,7 +79,7 @@ SECONDARY_FN = """
     }
     // Ara renk ayarı: kdeglobals [Ro] SecondaryColor = accent (vurguya uyar, varsayılan) | off (yalnız gri + vurgu)
     // | r,g,b (sabit renk, ör. adaçayı). Ro-Plasma-Setup ve Sistem Ayarları yazar; Ro-Style aynı anahtarı okur.
-    // QSettings dosya değişince haber vermediği için 3 saniyede bir yeniden okunur (yalnız değiştiyse ayrıştırır).
+    // Açılışta ve tema değişince (Kirigami.Theme colorsChanged) yeniden okunur; widget popup açılışında refresh() çağırabilir.
     property string secondaryColorSetting: "accent"
     property Settings _secondaryConfig: Settings {
         location: StandardPaths.writableLocation(StandardPaths.GenericConfigLocation) + "/kdeglobals"
@@ -93,12 +94,16 @@ SECONDARY_FN = """
             secondaryColorSetting = text
         }
     }
-    property Timer _secondaryPoll: Timer {
-        interval: 3000
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: _readSecondaryColor()
+    function refresh() {
+        _readSecondaryColor()
+    }
+    Component.onCompleted: _readSecondaryColor()
+    property Item _themeProbe: Item {}
+    property Connections _themeWatch: Connections {
+        target: _themeProbe.Kirigami.Theme
+        function onColorsChanged() {
+            _readSecondaryColor()
+        }
     }
     // tonun yönü: vurgu, ayardaki sabit renk ya da (kapalıysa) hiç
     function secondaryTarget(accent) {
