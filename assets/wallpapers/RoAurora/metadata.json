@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "RoAurora",
+    "Name": "Ro Aurora",
+    "Name[tr]": "Ro Aurora",
+    "Description": "Ro scene wallpaper: Aurora",
+    "Description[tr]": "Ro sahne duvar kâğıdı: Aurora",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "Project Ro-ASD"
+      }
+    ]
+  },
+  "KPackageStructure": "Wallpaper/Images"
+}

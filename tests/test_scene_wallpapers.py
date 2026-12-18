@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Ro sahne duvar kâğıdı paketleri eksiksiz ve maskelerden yeniden üretilebilir."""
+from pathlib import Path
+import json
+import struct
+import subprocess
+import sys
+import tempfile
+import unittest
+
+from tests.helpers import ROOT  # noqa: F401
+from rotheme import manifest
+
+WALLPAPERS = ROOT / "assets/wallpapers"
+SCRIPT = ROOT / "tools/make-scene-wallpapers.py"
+PYTHON = "/usr/bin/python3" if Path("/usr/bin/python3").exists() else sys.executable
+SCENES = (
+    "RoDaglar", "RoAurora", "RoBulutDenizi1", "RoBulutDenizi2", "RoKagitYaylar",
+    "RoKumul1", "RoKumul2", "RoHalkalar", "RoDuz",
+)
+MASKS = (
+    "daglar.png", "aurora.png", "bulut-denizi-1.png", "bulut-denizi-2.png",
+    "kagit-yaylar.png", "kumul-1.png", "kumul-2.png", "halkalar.png",
+)
+STATS_SCRIPT = """
+import json, sys
+import numpy as np
+from PIL import Image
+out = {}
+for path in sys.argv[1:]:
+    data = np.asarray(Image.open(path).convert("RGB"), dtype=np.float64)
+    out[path] = [float(data.mean()), float(data.std())]
+print(json.dumps(out))
+"""
+
+
+def png_size(path: Path) -> tuple[int, int]:
+    data = path.read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
+        raise ValueError(f"PNG değil: {path}")
+    return struct.unpack(">II", data[16:24])
+
+
+class SceneWallpapers(unittest.TestCase):
+    def test_metadata_and_images(self):
+        root = manifest.DIRS["datadir"].lstrip("/")
+        for scene in SCENES:
+            package = WALLPAPERS / scene
+            with self.subTest(scene=scene):
+                data = json.loads((package / "metadata.json").read_text(encoding="utf-8"))
+                self.assertEqual(data["KPlugin"]["Id"], scene)
+                self.assertEqual(data["KPackageStructure"], "Wallpaper/Images")
+                self.assertEqual(data["KPlugin"]["License"], "CC-BY-SA-4.0")
+                self.assertEqual(data["KPlugin"]["Authors"], [{"Name": "Project Ro-ASD"}])
+                for rel in ("contents/images/1920x1080.png", "contents/images_dark/1920x1080.png"):
+                    path = package / rel
+                    self.assertTrue(path.is_file(), rel)
+                    self.assertEqual(png_size(path), (1920, 1080))
+                for rel in ("metadata.json", "contents/images/1920x1080.png",
+                            "contents/images_dark/1920x1080.png"):
+                    self.assertIn(f"{{datadir}}/wallpapers/{scene}/{rel}", manifest.REQUIRED_FILES)
+                    self.assertIn(f"{root}/wallpapers/{scene}/{rel}", manifest.INSTALLED_REQUIRED)
+                self.assertIn(
+                    manifest.Entry(f"assets/wallpapers/{scene}", f"{{datadir}}/wallpapers/{scene}"),
+                    manifest.INSTALL,
+                )
+
+    def test_light_brighter_than_dark_and_not_flat(self):
+        paths = []
+        for scene in SCENES:
+            paths.append(str(WALLPAPERS / scene / "contents/images/1920x1080.png"))
+            paths.append(str(WALLPAPERS / scene / "contents/images_dark/1920x1080.png"))
+        result = subprocess.run(
+            [PYTHON, "-c", STATS_SCRIPT, *paths],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        stats = json.loads(result.stdout)
+        for index, scene in enumerate(SCENES):
+            with self.subTest(scene=scene):
+                light_mean, light_std = stats[paths[index * 2]]
+                dark_mean, dark_std = stats[paths[index * 2 + 1]]
+                self.assertGreater(light_mean, dark_mean)
+                self.assertGreater(light_std, 1.0)
+                self.assertGreater(dark_std, 1.0)
+
+    def test_masks_stay_out_of_manifest(self):
+        for name in MASKS:
+            self.assertTrue((WALLPAPERS / "_scene-masks" / name).is_file(), name)
+        self.assertTrue((WALLPAPERS / "_scene-masks/KAYNAK.md").is_file())
+        for entry in manifest.INSTALL:
+            self.assertNotIn("_scene-masks", entry.src)
+            self.assertNotIn("_scene-masks", entry.dest)
+
+    def test_script_regenerates_identical_outputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = subprocess.run(
+                [PYTHON, str(SCRIPT), tmp],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            for scene in SCENES:
+                with self.subTest(scene=scene):
+                    for rel in ("metadata.json", "contents/images/1920x1080.png",
+                                "contents/images_dark/1920x1080.png"):
+                        self.assertEqual(
+                            (Path(tmp) / scene / rel).read_bytes(),
+                            (WALLPAPERS / scene / rel).read_bytes(),
+                            f"{scene}/{rel}",
+                        )
+
+
+if __name__ == "__main__":
+    unittest.main()
