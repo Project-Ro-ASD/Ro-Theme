@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.2.0
+Version:        2.2.1
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -163,6 +163,12 @@ exit 0
 %doc README.md
 
 %changelog
+* Fri Dec 18 2026 Project Ro-ASD <contact@roasd.org> - 2.2.1-1
+- Nine Ro scene wallpapers as ordinary Image wallpapers (light/dark),
+  3840x2160 JPEG; the accent tint is done by the Image page (Ro-Theme#98)
+- RoTokens: secondary colour read on theme change instead of every 3 s
+- Splash throbber image gets a sourceSize
+
 * Thu Dec 17 2026 Project Ro-ASD <contact@roasd.org> - 2.2.0-1
 - Login screen follows the system language: ro-plasmalogin-locale writes
   LANG from /etc/locale.conf to the greeter's plasma-localerc before each
