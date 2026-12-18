@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "RoKagitYaylar",
+    "Name": "Ro Paper Arches",
+    "Name[tr]": "Ro Kâğıt Yaylar",
+    "Description": "Ro scene wallpaper: Paper Arches",
+    "Description[tr]": "Ro sahne duvar kâğıdı: Kâğıt Yaylar",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "Project Ro-ASD"
+      }
+    ]
+  },
+  "KPackageStructure": "Wallpaper/Images"
+}

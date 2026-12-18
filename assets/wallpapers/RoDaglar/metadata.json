@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "RoDaglar",
+    "Name": "Ro Mountains",
+    "Name[tr]": "Ro Dağlar",
+    "Description": "Ro scene wallpaper: Mountains",
+    "Description[tr]": "Ro sahne duvar kâğıdı: Dağlar",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "Project Ro-ASD"
+      }
+    ]
+  },
+  "KPackageStructure": "Wallpaper/Images"
+}

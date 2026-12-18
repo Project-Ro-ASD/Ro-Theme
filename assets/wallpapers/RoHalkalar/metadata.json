@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "RoHalkalar",
+    "Name": "Ro Rings",
+    "Name[tr]": "Ro Halkalar",
+    "Description": "Ro scene wallpaper: Rings",
+    "Description[tr]": "Ro sahne duvar kâğıdı: Halkalar",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "Project Ro-ASD"
+      }
+    ]
+  },
+  "KPackageStructure": "Wallpaper/Images"
+}

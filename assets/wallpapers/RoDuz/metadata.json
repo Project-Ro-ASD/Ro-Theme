@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "RoDuz",
+    "Name": "Ro Plain",
+    "Name[tr]": "Ro Düz",
+    "Description": "Ro scene wallpaper: Plain",
+    "Description[tr]": "Ro sahne duvar kâğıdı: Düz",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "Project Ro-ASD"
+      }
+    ]
+  },
+  "KPackageStructure": "Wallpaper/Images"
+}

@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "RoKumul2",
+    "Name": "Ro Dunes 2",
+    "Name[tr]": "Ro Kumul 2",
+    "Description": "Ro scene wallpaper: Dunes 2",
+    "Description[tr]": "Ro sahne duvar kâğıdı: Kumul 2",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "Project Ro-ASD"
+      }
+    ]
+  },
+  "KPackageStructure": "Wallpaper/Images"
+}
