@@ -16,11 +16,13 @@ SCRIPT = ROOT / "tools/make-scene-wallpapers.py"
 PYTHON = "/usr/bin/python3" if Path("/usr/bin/python3").exists() else sys.executable
 SCENES = (
     "RoDaglar", "RoAurora", "RoBulutDenizi1", "RoBulutDenizi2", "RoKagitYaylar",
-    "RoKumul1", "RoKumul2", "RoHalkalar", "RoDuz",
+    "RoKumul1", "RoKumul2", "RoHalkalar",
+    "RoKuzeyIsigi1", "RoKuzeyIsigi2", "RoAyDeniz1", "RoAyDeniz2", "RoBuzSirtlari1", "RoBuzSirtlari2", "RoIsikSeritleri1", "RoIsikSeritleri2", "RoMaviSaat1", "RoMaviSaat2", "RoSisliUfuk1", "RoSisliUfuk2", "RoDuz",
 )
 MASKS = (
     "daglar.png", "aurora.png", "bulut-denizi-1.png", "bulut-denizi-2.png",
     "kagit-yaylar.png", "kumul-1.png", "kumul-2.png", "halkalar.png",
+    "kuzey-isigi-1.png", "kuzey-isigi-2.png", "ay-deniz-1.png", "ay-deniz-2.png", "buz-sirtlari-1.png", "buz-sirtlari-2.png", "isik-seritleri-1.png", "isik-seritleri-2.png", "mavi-saat-1.png", "mavi-saat-2.png", "sisli-ufuk-1.png", "sisli-ufuk-2.png",
 )
 STATS_SCRIPT = """
 import json, sys

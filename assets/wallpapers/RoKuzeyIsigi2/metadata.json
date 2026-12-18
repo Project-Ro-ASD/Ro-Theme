@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "RoKuzeyIsigi2",
+    "Name": "Ro Northern Lights 2",
+    "Name[tr]": "Ro Kuzey Işığı 2",
+    "Description": "Ro scene wallpaper: Northern Lights 2",
+    "Description[tr]": "Ro sahne duvar kâğıdı: Kuzey Işığı 2",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "Project Ro-ASD"
+      }
+    ]
+  },
+  "KPackageStructure": "Wallpaper/Images"
+}

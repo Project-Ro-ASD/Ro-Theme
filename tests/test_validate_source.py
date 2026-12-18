@@ -211,8 +211,9 @@ def build_source(root: Path):
     write(root / manifest.PLASMALOGIN_FILE,
           "[Greeter]\nWallpaperPluginId=org.kde.image\n\n"
           "[Greeter][Wallpaper][org.kde.image][General]\n"
-          "Image=file:///usr/share/ro-theme/wallpapers/login.jpg\n")
+          "Image=file:///usr/share/wallpapers/RoIsikSeritleri2\nFollowAccent=true\n")
     write_bytes(root / manifest.WALLPAPERS / "loginv2.jpg", b"jpg")
+    write(root / manifest.WALLPAPERS / "RoIsikSeritleri2/metadata.json", "{}\n")
 
     dark = tok.load(ROOT).dark
     write(root / manifest.PLYMOUTH_DIR / "ro-theme.plymouth",

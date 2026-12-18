@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "RoMaviSaat2",
+    "Name": "Ro Blue Hour 2",
+    "Name[tr]": "Ro Mavi Saat 2",
+    "Description": "Ro scene wallpaper: Blue Hour 2",
+    "Description[tr]": "Ro sahne duvar kâğıdı: Mavi Saat 2",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "Project Ro-ASD"
+      }
+    ]
+  },
+  "KPackageStructure": "Wallpaper/Images"
+}

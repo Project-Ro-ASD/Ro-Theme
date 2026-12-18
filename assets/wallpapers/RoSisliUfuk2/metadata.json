@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "RoSisliUfuk2",
+    "Name": "Ro Misty Horizon 2",
+    "Name[tr]": "Ro Sisli Ufuk 2",
+    "Description": "Ro scene wallpaper: Misty Horizon 2",
+    "Description[tr]": "Ro sahne duvar kâğıdı: Sisli Ufuk 2",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "Project Ro-ASD"
+      }
+    ]
+  },
+  "KPackageStructure": "Wallpaper/Images"
+}
