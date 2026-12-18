@@ -12,7 +12,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 MASK_DIR = ROOT / "assets/wallpapers/_scene-masks"
 OUT_DIR = ROOT / "assets/wallpapers"
-WIDTH, HEIGHT = 1920, 1080
+WIDTH, HEIGHT = 3840, 2160
 
 ACCENT = {
     "dark": "#7DA2E8",
@@ -152,9 +152,9 @@ def build(out_dir: Path = OUT_DIR) -> None:
             encoding="utf-8",
         )
         Image.fromarray(tint(mask, "light"), mode="RGB").save(
-            package / "contents/images/1920x1080.png", format="PNG")
+            package / "contents/images/3840x2160.png", format="PNG", optimize=True)
         Image.fromarray(tint(mask, "dark"), mode="RGB").save(
-            package / "contents/images_dark/1920x1080.png", format="PNG")
+            package / "contents/images_dark/3840x2160.png", format="PNG", optimize=True)
 
 
 def main(argv: list[str]) -> int:
