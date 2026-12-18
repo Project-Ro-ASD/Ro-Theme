@@ -35,6 +35,20 @@ print(json.dumps(out))
 HAS_IMAGING = subprocess.run([PYTHON, "-c", "import numpy, PIL"], capture_output=True).returncode == 0
 
 
+def jpeg_size(path: Path) -> tuple[int, int]:
+    data = path.read_bytes()
+    if data[:2] != b"\xff\xd8":
+        raise ValueError(f"JPEG değil: {path}")
+    i = 2
+    while i + 9 < len(data):
+        marker, length = data[i + 1], struct.unpack(">H", data[i + 2:i + 4])[0]
+        if marker in (0xC0, 0xC1, 0xC2):
+            height, width = struct.unpack(">HH", data[i + 5:i + 9])
+            return width, height
+        i += 2 + length
+    raise ValueError(f"JPEG boyutu yok: {path}")
+
+
 def png_size(path: Path) -> tuple[int, int]:
     data = path.read_bytes()
     if data[:8] != b"\x89PNG\r\n\x1a\n" or data[12:16] != b"IHDR":
@@ -53,12 +67,12 @@ class SceneWallpapers(unittest.TestCase):
                 self.assertEqual(data["KPackageStructure"], "Wallpaper/Images")
                 self.assertEqual(data["KPlugin"]["License"], "CC-BY-SA-4.0")
                 self.assertEqual(data["KPlugin"]["Authors"], [{"Name": "Project Ro-ASD"}])
-                for rel in ("contents/images/1920x1080.png", "contents/images_dark/1920x1080.png"):
+                for rel in ("contents/images/3840x2160.jpg", "contents/images_dark/3840x2160.jpg"):
                     path = package / rel
                     self.assertTrue(path.is_file(), rel)
-                    self.assertEqual(png_size(path), (1920, 1080))
-                for rel in ("metadata.json", "contents/images/1920x1080.png",
-                            "contents/images_dark/1920x1080.png"):
+                    self.assertEqual(jpeg_size(path), (3840, 2160))
+                for rel in ("metadata.json", "contents/images/3840x2160.jpg",
+                            "contents/images_dark/3840x2160.jpg"):
                     self.assertIn(f"{{datadir}}/wallpapers/{scene}/{rel}", manifest.REQUIRED_FILES)
                     self.assertIn(f"{root}/wallpapers/{scene}/{rel}", manifest.INSTALLED_REQUIRED)
                 self.assertIn(
@@ -70,8 +84,8 @@ class SceneWallpapers(unittest.TestCase):
     def test_light_brighter_than_dark_and_not_flat(self):
         paths = []
         for scene in SCENES:
-            paths.append(str(WALLPAPERS / scene / "contents/images/1920x1080.png"))
-            paths.append(str(WALLPAPERS / scene / "contents/images_dark/1920x1080.png"))
+            paths.append(str(WALLPAPERS / scene / "contents/images/3840x2160.jpg"))
+            paths.append(str(WALLPAPERS / scene / "contents/images_dark/3840x2160.jpg"))
         result = subprocess.run(
             [PYTHON, "-c", STATS_SCRIPT, *paths],
             capture_output=True, text=True, check=False,
@@ -104,8 +118,8 @@ class SceneWallpapers(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stderr)
             for scene in SCENES:
                 with self.subTest(scene=scene):
-                    for rel in ("metadata.json", "contents/images/1920x1080.png",
-                                "contents/images_dark/1920x1080.png"):
+                    for rel in ("metadata.json", "contents/images/3840x2160.jpg",
+                                "contents/images_dark/3840x2160.jpg"):
                         self.assertEqual(
                             (Path(tmp) / scene / rel).read_bytes(),
                             (WALLPAPERS / scene / rel).read_bytes(),
