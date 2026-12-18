@@ -59,6 +59,8 @@ Item {
         anchors.centerIn: parent
         width: 192
         height: 192
+        sourceSize.width: 192
+        sourceSize.height: 192
         smooth: true
         visible: status === Image.Ready
 
