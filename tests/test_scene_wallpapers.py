@@ -32,6 +32,7 @@ for path in sys.argv[1:]:
     out[path] = [float(data.mean()), float(data.std())]
 print(json.dumps(out))
 """
+HAS_IMAGING = subprocess.run([PYTHON, "-c", "import numpy, PIL"], capture_output=True).returncode == 0
 
 
 def png_size(path: Path) -> tuple[int, int]:
@@ -65,6 +66,7 @@ class SceneWallpapers(unittest.TestCase):
                     manifest.INSTALL,
                 )
 
+    @unittest.skipUnless(HAS_IMAGING, "numpy/Pillow kurulu değil")
     def test_light_brighter_than_dark_and_not_flat(self):
         paths = []
         for scene in SCENES:
@@ -92,6 +94,7 @@ class SceneWallpapers(unittest.TestCase):
             self.assertNotIn("_scene-masks", entry.src)
             self.assertNotIn("_scene-masks", entry.dest)
 
+    @unittest.skipUnless(HAS_IMAGING, "numpy/Pillow kurulu değil")
     def test_script_regenerates_identical_outputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = subprocess.run(
