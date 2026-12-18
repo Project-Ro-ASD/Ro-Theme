@@ -13,6 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MASK_DIR = ROOT / "assets/wallpapers/_scene-masks"
 OUT_DIR = ROOT / "assets/wallpapers"
 WIDTH, HEIGHT = 3840, 2160
+GRAIN_SEED, GRAIN_SIGMA = 2160, 0.9
+JPEG_QUALITY = 95
 
 ACCENT = {
     "dark": "#7DA2E8",
@@ -30,18 +32,6 @@ SCENES = (
     ("RoHalkalar", "Rings", "Halkalar", "halkalar.png"),
     ("RoDuz", "Plain", "Düz", None),
 )
-
-BAYER8 = np.array([
-    [0, 32, 8, 40, 2, 34, 10, 42],
-    [48, 16, 56, 24, 50, 18, 58, 26],
-    [12, 44, 4, 36, 14, 46, 6, 38],
-    [60, 28, 52, 20, 62, 30, 54, 22],
-    [3, 35, 11, 43, 1, 33, 9, 41],
-    [51, 19, 59, 27, 49, 17, 57, 25],
-    [15, 47, 7, 39, 13, 45, 5, 37],
-    [63, 31, 55, 23, 61, 29, 53, 21],
-], dtype=np.float64)
-
 
 def accent_hsl(hex_colour: str) -> tuple[float, float]:
     raw = hex_colour.lstrip("#")
@@ -101,10 +91,9 @@ def tint(t: np.ndarray, mode: str) -> np.ndarray:
     saturation = np.clip(saturation, 0.0, 1.0)
     lightness = np.clip(lightness, 0.0, 1.0)
     rgb = hsl_to_rgb(h, saturation, lightness)
-    ys = (np.arange(HEIGHT) % 8)[:, None]
-    xs = (np.arange(WIDTH) % 8)[None, :]
-    dither = ((BAYER8[ys, xs] + 0.5) / 64.0 - 0.5) / 255.0
-    rgb = rgb + dither[..., None]
+    # Düzenli (Bayer) titreşim JPEG'de kayboluyor; sabit tohumlu ince gren bantlanmayı JPEG'den sonra da örter.
+    grain = np.random.default_rng(GRAIN_SEED).normal(0.0, GRAIN_SIGMA, (HEIGHT, WIDTH)) / 255.0
+    rgb = rgb + grain[..., None]
     return np.clip(np.rint(rgb * 255.0), 0, 255).astype(np.uint8)
 
 
@@ -152,9 +141,11 @@ def build(out_dir: Path = OUT_DIR) -> None:
             encoding="utf-8",
         )
         Image.fromarray(tint(mask, "light"), mode="RGB").save(
-            package / "contents/images/3840x2160.png", format="PNG", optimize=True)
+            package / "contents/images/3840x2160.jpg", format="JPEG",
+            quality=JPEG_QUALITY, subsampling=0, optimize=True)
         Image.fromarray(tint(mask, "dark"), mode="RGB").save(
-            package / "contents/images_dark/3840x2160.png", format="PNG", optimize=True)
+            package / "contents/images_dark/3840x2160.jpg", format="JPEG",
+            quality=JPEG_QUALITY, subsampling=0, optimize=True)
 
 
 def main(argv: list[str]) -> int:
