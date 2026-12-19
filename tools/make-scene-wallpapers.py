@@ -30,6 +30,18 @@ SCENES = (
     ("RoKumul1", "Dunes 1", "Kumul 1", "kumul-1.png"),
     ("RoKumul2", "Dunes 2", "Kumul 2", "kumul-2.png"),
     ("RoHalkalar", "Rings", "Halkalar", "halkalar.png"),
+    ("RoKuzeyIsigi1", "Northern Lights 1", "Kuzey Işığı 1", "kuzey-isigi-1.png"),
+    ("RoKuzeyIsigi2", "Northern Lights 2", "Kuzey Işığı 2", "kuzey-isigi-2.png"),
+    ("RoAyDeniz1", "Moon and Sea 1", "Ay ve Deniz 1", "ay-deniz-1.png"),
+    ("RoAyDeniz2", "Moon and Sea 2", "Ay ve Deniz 2", "ay-deniz-2.png"),
+    ("RoBuzSirtlari1", "Ice Ridges 1", "Buz Sırtları 1", "buz-sirtlari-1.png"),
+    ("RoBuzSirtlari2", "Ice Ridges 2", "Buz Sırtları 2", "buz-sirtlari-2.png"),
+    ("RoIsikSeritleri1", "Light Ribbons 1", "Işık Şeritleri 1", "isik-seritleri-1.png"),
+    ("RoIsikSeritleri2", "Light Ribbons 2", "Işık Şeritleri 2", "isik-seritleri-2.png"),
+    ("RoMaviSaat1", "Blue Hour 1", "Mavi Saat 1", "mavi-saat-1.png"),
+    ("RoMaviSaat2", "Blue Hour 2", "Mavi Saat 2", "mavi-saat-2.png"),
+    ("RoSisliUfuk1", "Misty Horizon 1", "Sisli Ufuk 1", "sisli-ufuk-1.png"),
+    ("RoSisliUfuk2", "Misty Horizon 2", "Sisli Ufuk 2", "sisli-ufuk-2.png"),
     ("RoDuz", "Plain", "Düz", None),
 )
 

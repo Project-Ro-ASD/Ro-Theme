@@ -1090,8 +1090,13 @@ def _(ctx):
         values = {key: value for keys in cfg.groups.values() for key, value in keys.items()}
         if values.get("WallpaperPluginId") != "org.kde.image":
             errors.append("20-ro-theme.conf: WallpaperPluginId=org.kde.image olmalı")
-        if values.get("Image") != "file:///usr/share/ro-theme/wallpapers/login.jpg":
-            errors.append("20-ro-theme.conf: Image=file:///usr/share/ro-theme/wallpapers/login.jpg olmalı")
+        image = values.get("Image", "")
+        prefix = "file:///usr/share/wallpapers/"
+        package = image[len(prefix):].rstrip("/") if image.startswith(prefix) else ""
+        if not package or not (ctx.root / manifest.WALLPAPERS / package / "metadata.json").is_file():
+            errors.append("20-ro-theme.conf: Image=file:///usr/share/wallpapers/<Ro sahne paketi> olmalı")
+        if values.get("FollowAccent") != "true":
+            errors.append("20-ro-theme.conf: FollowAccent=true olmalı")
     if not (ctx.root / manifest.WALLPAPERS / "loginv2.jpg").is_file():
         errors.append("assets/wallpapers/loginv2.jpg: dosya yok")
     if (ctx.root / "platform/sddm").exists():

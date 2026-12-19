@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "RoIsikSeritleri1",
+    "Name": "Ro Light Ribbons 1",
+    "Name[tr]": "Ro Işık Şeritleri 1",
+    "Description": "Ro scene wallpaper: Light Ribbons 1",
+    "Description[tr]": "Ro sahne duvar kâğıdı: Işık Şeritleri 1",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "Project Ro-ASD"
+      }
+    ]
+  },
+  "KPackageStructure": "Wallpaper/Images"
+}

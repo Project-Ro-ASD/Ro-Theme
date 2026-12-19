@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "RoBuzSirtlari1",
+    "Name": "Ro Ice Ridges 1",
+    "Name[tr]": "Ro Buz Sırtları 1",
+    "Description": "Ro scene wallpaper: Ice Ridges 1",
+    "Description[tr]": "Ro sahne duvar kâğıdı: Buz Sırtları 1",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "Project Ro-ASD"
+      }
+    ]
+  },
+  "KPackageStructure": "Wallpaper/Images"
+}

@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "RoAyDeniz1",
+    "Name": "Ro Moon and Sea 1",
+    "Name[tr]": "Ro Ay ve Deniz 1",
+    "Description": "Ro scene wallpaper: Moon and Sea 1",
+    "Description[tr]": "Ro sahne duvar kâğıdı: Ay ve Deniz 1",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "Project Ro-ASD"
+      }
+    ]
+  },
+  "KPackageStructure": "Wallpaper/Images"
+}
