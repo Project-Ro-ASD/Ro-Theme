@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.2.1
+Version:        2.2.2
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -163,6 +163,12 @@ exit 0
 %doc README.md
 
 %changelog
+* Sat Dec 19 2026 Project Ro-ASD <contact@roasd.org> - 2.2.2-1
+- Twelve new Ro scene wallpapers from the Kromoss set (Northern Lights,
+  Moon and Sea, Ice Ridges, Light Ribbons, Blue Hour, Misty Horizon; two
+  of each), 3840x2160 JPEG, light and dark (Ro-Theme#104)
+- Login screen wallpaper is Light Ribbons 2 and follows the accent colour
+
 * Fri Dec 18 2026 Project Ro-ASD <contact@roasd.org> - 2.2.1-1
 - Nine Ro scene wallpapers as ordinary Image wallpapers (light/dark),
   3840x2160 JPEG; the accent tint is done by the Image page (Ro-Theme#98)
