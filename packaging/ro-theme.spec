@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.2.4
+Version:        2.2.5
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -166,6 +166,10 @@ exit 0
 %doc README.md
 
 %changelog
+* Sat Dec 19 2026 Project Ro-ASD <contact@roasd.org> - 2.2.5-1
+- Lock screen default matches the login screen: Light Ribbons 2 tinted with the
+  accent colour (Ro-Theme#110)
+
 * Sat Dec 19 2026 Project Ro-ASD <contact@roasd.org> - 2.2.4-1
 - Recommend ro-plasma-login and ro-plasma-wallpaper-image (Ro-Theme#108)
 
