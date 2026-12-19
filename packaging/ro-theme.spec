@@ -37,6 +37,9 @@ Recommends:     ro-widgets
 Recommends:     ro-style
 Recommends:     ro-plasma-notifications
 Recommends:     ro-plasma-systemtray
+# Ro login and lock screen; the greeter wallpaper tint in 20-ro-theme.conf (FollowAccent) needs the wallpaper patch
+Recommends:     ro-plasma-login
+Recommends:     ro-plasma-wallpaper-image
 # TEP-15: the panel puts Control Center inside the Ro system tray; older builds cannot host it there
 Conflicts:      ro-widgets < 0.5.0
 Conflicts:      ro-plasma-systemtray < 0.2.0
