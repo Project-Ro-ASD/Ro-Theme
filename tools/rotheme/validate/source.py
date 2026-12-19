@@ -1021,9 +1021,12 @@ def _(ctx):
             errors.append("XDG kscreenlockerrc: WallpaperPlugin=org.kde.image olmalı")
         if (values.get("Blur") or "").lower() != "false":
             errors.append("XDG kscreenlockerrc: Blur=false olmalı")
-        image = "/usr/share/wallpapers/Ro/"
-        if values.get("Image") != f"file://{image}":
-            errors.append(f"XDG kscreenlockerrc: Image=file://{image} olmalı")
+        image = manifest.lock_wallpaper_url()
+        if values.get("Image") != image:
+            errors.append(f"XDG kscreenlockerrc: Image={image} olmalı")
+        for key, value in manifest.LOCK_TINT.items():
+            if values.get(key) != value:
+                errors.append(f"XDG kscreenlockerrc: {key}={value} olmalı")
     breeze, error = read_kconfig(ctx.root / manifest.XDG_DIR / "breezerc")
     if error:
         errors.append(error)

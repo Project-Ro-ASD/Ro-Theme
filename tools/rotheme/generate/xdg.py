@@ -55,8 +55,9 @@ def _simple(groups: dict[str, dict[str, str]]) -> KConfig:
 
 def outputs(ctx) -> dict[str, str]:
     t = ctx.tokens
-    # LCK-02 A: kilit ekranı tek Ro duvar kâğıdı paketi; Plasma açık/koyu şemaya göre görseli seçer.
-    lock = manifest.wallpaper_url()
+    # Kilit ekranı giriş ekranıyla aynı sahne paketi (Plasma açık/koyu şemaya göre görseli seçer) ve
+    # ro-plasma-wallpaper-image yamasıyla vurgu rengi boyaması; kullanıcı Ekran Kilitleme ayarından değiştirebilir.
+    lock = manifest.lock_wallpaper_url()
     files = {
         "kdeglobals": _kdeglobals(t),
         "kcmfonts": _simple({"[General]": {"forceFontDPI": str(t.fonts.forceFontDPI)}}),
@@ -72,7 +73,7 @@ def outputs(ctx) -> dict[str, str]:
         "kscreenlockerrc": _simple({
             "[Greeter]": {"WallpaperPlugin": "org.kde.image"},
             "[Greeter][Wallpaper][org.kde.image][General]": {
-                "Image": lock, "PreviewImage": lock, "Blur": "false"},
+                "Image": lock, "PreviewImage": lock, "Blur": "false", **manifest.LOCK_TINT},
         }),
         "klaunchrc": _simple({
             "[FeedbackStyle]": {"BusyCursor": "true", "TaskbarButton": "true"},

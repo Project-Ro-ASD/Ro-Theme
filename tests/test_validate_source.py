@@ -97,7 +97,7 @@ def xdg(fonts) -> dict[str, str]:
               "menuFont": ("menu", "Noto Sans")}
     roles = "".join(f"{key}={tok.font_string(fonts[role])}\n"
                     for key, (role, family) in fedora.items() if fonts[role]["family"] != family)
-    image = "file:///usr/share/wallpapers/Ro/"
+    lock = "file:///usr/share/wallpapers/RoIsikSeritleri2/"
     return {
         "kdeglobals": KConfig.parse(
             "[General]\nXftAntialias=true\nXftHintStyle=hintslight\nXftSubPixel=rgb\n" + roles + "\n"
@@ -108,7 +108,8 @@ def xdg(fonts) -> dict[str, str]:
         "ksplashrc": "[KSplash]\nEngine=KSplashQML\nTheme=org.ro.dark\n",
         "kscreenlockerrc": ("[Greeter]\nWallpaperPlugin=org.kde.image\n\n"
                             "[Greeter][Wallpaper][org.kde.image][General]\n"
-                            f"Image={image}\nPreviewImage={image}\nBlur=false\n"),
+                            f"Image={lock}\nPreviewImage={lock}\nBlur=false\n"
+                            "FollowAccent=true\nTintSource=system\nTintStrength=100\nTintBalance=50\n"),
         "kcminputrc": "[Mouse]\ncursorTheme=Breeze_Light\ncursorSize=24\n",
         "klaunchrc": ("[FeedbackStyle]\nBusyCursor=true\nTaskbarButton=true\n\n"
                       "[BusyCursorSettings]\nBouncing=false\nBlinking=false\nTimeout=5\n\n"
