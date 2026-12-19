@@ -41,8 +41,18 @@ def aurorae_theme(theme: str) -> str:
 
 
 def wallpaper_url() -> str:
-    """Kilit ekranı ve global tema varsayılanlarının kullandığı Ro paket dizini."""
+    """Global tema varsayılanlarının kullandığı Ro paket dizini."""
     return f"file://{DIRS['datadir']}/wallpapers/{WALLPAPER_PACKAGE}/"
+
+
+# Kilit ekranı giriş ekranıyla (platform/plasmalogin/20-ro-theme.conf) aynı sahneyi ve vurgu boyamasını kullanır.
+LOCK_WALLPAPER_PACKAGE = "RoIsikSeritleri2"
+LOCK_TINT = {"FollowAccent": "true", "TintSource": "system", "TintStrength": "100", "TintBalance": "50"}
+
+
+def lock_wallpaper_url() -> str:
+    """Kilit ekranının varsayılan duvar kâğıdı paketi."""
+    return f"file://{DIRS['datadir']}/wallpapers/{LOCK_WALLPAPER_PACKAGE}/"
 
 
 # --- Kurulum eşlemesi ---

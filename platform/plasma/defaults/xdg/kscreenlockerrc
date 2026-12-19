@@ -5,6 +5,10 @@
 WallpaperPlugin=org.kde.image
 
 [Greeter][Wallpaper][org.kde.image][General]
-Image=file:///usr/share/wallpapers/Ro/
-PreviewImage=file:///usr/share/wallpapers/Ro/
+Image=file:///usr/share/wallpapers/RoIsikSeritleri2/
+PreviewImage=file:///usr/share/wallpapers/RoIsikSeritleri2/
 Blur=false
+FollowAccent=true
+TintSource=system
+TintStrength=100
+TintBalance=50
