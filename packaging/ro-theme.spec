@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.2.3
+Version:        2.2.4
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -166,6 +166,9 @@ exit 0
 %doc README.md
 
 %changelog
+* Sat Dec 19 2026 Project Ro-ASD <contact@roasd.org> - 2.2.4-1
+- Recommend ro-plasma-login and ro-plasma-wallpaper-image (Ro-Theme#108)
+
 * Sat Dec 19 2026 Project Ro-ASD <contact@roasd.org> - 2.2.3-1
 - GRUB menu fits eight entries; a thin scrollbar shows when there are more
   (Ro-Theme#106)
