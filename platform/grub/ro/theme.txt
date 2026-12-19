@@ -17,7 +17,8 @@ terminal-border: "0"
     left = 5%
     top = 28%
     width = 740
-    height = 270
+    # 8 girdi sığar (8×52); fazlası kaydırılır ve kaydırma çubuğu görünür
+    height = 420
     item_font = "Noto Sans Regular 16"
     selected_item_font = "Noto Sans Regular 16"
     item_color = "#B4B5B9"
@@ -30,7 +31,18 @@ terminal-border: "0"
     icon_height = 32
     item_pixmap_style = "item_*.png"
     selected_item_pixmap_style = "select_*.png"
-    scrollbar = false
+    scrollbar = true
+    scrollbar_frame = "scrollbar_frame_*.png"
+    scrollbar_thumb = "scrollbar_thumb_*.png"
+    # tutamak çerçevenin üstüne biner; yoksa GRUB kenar paylarını toplayıp çubuğu çizmez
+    scrollbar_thumb_overlay = true
+    scrollbar_width = 5
+    # east, menü çerçeve görselinin sağ payına çizer; çerçeve görseli olmadığından center
+    scrollbar_slice = "center"
+    scrollbar_left_pad = 16
+    scrollbar_right_pad = 0
+    scrollbar_top_pad = 0
+    scrollbar_bottom_pad = 0
 }
 
 + label {

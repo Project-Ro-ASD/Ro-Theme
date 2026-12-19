@@ -1180,7 +1180,7 @@ def _(ctx):
         if not match:
             continue
         key, value = match.groups()
-        if key in ("desktop-image", "file") or key.endswith("pixmap_style"):
+        if key in ("desktop-image", "file", "scrollbar_frame", "scrollbar_thumb") or key.endswith("pixmap_style"):
             references.append((key, value))
         if "color" in key and not re.fullmatch(r"#[0-9A-Fa-f]{6}", value):
             errors.append(f"{theme.name}: {key} geçerli #RRGGBB değil ({value})")
