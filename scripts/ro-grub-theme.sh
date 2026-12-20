@@ -18,6 +18,8 @@ SRC="$ROOT/usr/share/grub/themes/ro"
 DEFAULTS="$ROOT/etc/default/grub"
 FW_FEDORA="$ROOT/etc/grub.d/30_uefi-firmware"
 FW_RO="$ROOT/etc/grub.d/30_ro-uefi-firmware"
+# Sistem Ayarları > Önyükleme Ekranı'nda seçilen arka plan (Ro-KDE-SystemSettings #54); varsa temanın bg.jpg'si yerine konur.
+USER_BG="$ROOT/var/lib/ro-boot-screen/background.jpg"
 BEGIN='# BEGIN ro-theme (ro-grub-theme tarafından yönetilir; kaldırmak için: ro-grub-theme disable)'
 END='# END ro-theme'
 
@@ -112,6 +114,10 @@ cmd_enable() {
   rm -rf "$ROOT$boot/themes/ro"
   install -d "$ROOT$boot/themes"
   cp -a "$SRC" "$ROOT$boot/themes/ro"
+  if [[ -f "$USER_BG" && ! -L "$USER_BG" ]]; then
+    cp "$USER_BG" "$ROOT$boot/themes/ro/bg.jpg"
+    echo "Önyükleme ekranı arka planı korundu: /var/lib/ro-boot-screen/background.jpg"
+  fi
   remove_block
   {
     echo
@@ -144,11 +150,14 @@ cmd_status() {
   local boot; boot="$(boot_dir)"
   if has_block; then echo "Ayar: açık (/etc/default/grub içinde Ro bloğu var)"; else echo "Ayar: kapalı"; fi
   if [[ -d "$ROOT$boot/themes/ro" ]]; then
-    if diff -rq "$SRC" "$ROOT$boot/themes/ro" >/dev/null 2>&1; then echo "Kopya: $boot/themes/ro, pakettekiyle aynı"
+    local exclude=()
+    [[ -f "$USER_BG" ]] && exclude=(-x bg.jpg)
+    if diff -rq "${exclude[@]}" "$SRC" "$ROOT$boot/themes/ro" >/dev/null 2>&1; then echo "Kopya: $boot/themes/ro, pakettekiyle aynı"
     else echo "Kopya: $boot/themes/ro, pakettekinden farklı (güncellemek için: sudo ro-grub-theme enable)"; fi
   else
     echo "Kopya: yok"
   fi
+  if [[ -f "$USER_BG" ]]; then echo "Arka plan: kullanıcının seçimi (Sistem Ayarları > Önyükleme Ekranı)"; else echo "Arka plan: Ro"; fi
   if [[ -f "$FW_RO" && ! -x "$FW_FEDORA" ]]; then
     echo "UEFI satırı: Ro simgeli"
   elif [[ -x "$FW_FEDORA" ]]; then
