@@ -3,3 +3,6 @@
 /tests export-ignore
 /docs export-ignore
 /.gitattributes export-ignore
+
+# Birleşik diff bağlamındaki tek boşluk geçerli yama biçimidir.
+patches/plasma-desktop/*.patch whitespace=-blank-at-eol
