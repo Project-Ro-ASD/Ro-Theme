@@ -128,6 +128,11 @@ if [ -d /usr/share/ro-aurorae/themes ] && command -v loginctl >/dev/null 2>&1 \
   done
 fi
 
+# Tema açıksa ve /boot'taki kopya pakettekinden farklıysa yalnızca kopyayı yenile.
+if [ -x /usr/bin/ro-grub-theme ]; then
+  /usr/bin/ro-grub-theme refresh >/dev/null 2>&1 || true
+fi
+
 exit 0
 
 %preun

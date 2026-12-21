@@ -7,6 +7,8 @@
 #                                 grub.cfg'yi yeniden üretir. Tekrar çalıştırmak temayı pakettekiyle günceller.
 #                                 "UEFI Firmware Settings" satırını Ro simgeli kopyayla (/etc/grub.d/30_ro-uefi-firmware)
 #                                 değiştirir; Fedora'nın satırında --class yoktur, simge seçilmez.
+#   sudo ro-grub-theme refresh    tema açıksa ve kopya pakettekinden farklıysa yalnızca kopyayı (kullanıcının arka planı
+#                                 ve menü görselleriyle birlikte) yeniler; /etc/default/grub, /etc/grub.d ve grub.cfg'ye dokunmaz.
 #   sudo ro-grub-theme disable    bloğu ve kopyayı kaldırır, UEFI satırını Fedora'nınkine geri verir, grub.cfg'yi üretir.
 #   ro-grub-theme status          açık mı, kopya güncel mi, UEFI satırı kimde.
 # Seçenekler: --no-regenerate (grub.cfg'ye dokunma; sonra kendiniz grub2-mkconfig çalıştırın).
@@ -49,7 +51,7 @@ MENU_ART_FILES=(
 BEGIN='# BEGIN ro-theme (ro-grub-theme tarafından yönetilir; kaldırmak için: ro-grub-theme disable)'
 END='# END ro-theme'
 
-usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; }
 
 boot_dir() {
   if [[ -d "$ROOT/boot/grub2" ]]; then echo /boot/grub2; elif [[ -d "$ROOT/boot/grub" ]]; then echo /boot/grub; else echo /boot/grub2; fi
@@ -131,17 +133,32 @@ remove_uefi_entry() {
   fi
 }
 
-cmd_enable() {
-  need_root enable
-  [[ -f "$SRC/theme.txt" ]] || { echo "Tema dosyaları yok: /usr/share/grub/themes/ro (ro-theme paketi kurulu mu?)" >&2; exit 1; }
-  local boot; boot="$(boot_dir)"
-  [[ -f "$DEFAULTS" ]] || { echo "/etc/default/grub yok." >&2; exit 1; }
-  [[ -f "$DEFAULTS.ro-backup" ]] || cp -a "$DEFAULTS" "$DEFAULTS.ro-backup"
-  rm -rf "$ROOT$boot/themes/ro"
-  install -d "$ROOT$boot/themes"
-  cp -a "$SRC" "$ROOT$boot/themes/ro"
+build_diff_excludes() {
+  DIFF_EXCLUDES=()
+  [[ -f "$USER_BG" && ! -L "$USER_BG" ]] && DIFF_EXCLUDES+=(-x bg.jpg)
+  if [[ -d "$USER_MENU" && ! -L "$USER_MENU" ]]; then
+    local rel
+    for rel in "${MENU_ART_FILES[@]}"; do
+      if [[ "$rel" == icons/* && -L "$USER_MENU/icons" ]]; then
+        continue
+      fi
+      if [[ -f "$SRC/$rel" && -f "$USER_MENU/$rel" && ! -L "$USER_MENU/$rel" ]]; then
+        DIFF_EXCLUDES+=(-x "$(basename "$rel")")
+      fi
+    done
+  fi
+}
+
+copy_matches_pkg() {
+  local dst="$1"
+  build_diff_excludes
+  diff -rq "${DIFF_EXCLUDES[@]}" "$SRC" "$dst" >/dev/null 2>&1
+}
+
+apply_user_art() {
+  local dst="$1"
   if [[ -f "$USER_BG" && ! -L "$USER_BG" ]]; then
-    cp "$USER_BG" "$ROOT$boot/themes/ro/bg.jpg"
+    cp "$USER_BG" "$dst/bg.jpg"
     echo "Önyükleme ekranı arka planı korundu: /var/lib/ro-boot-screen/background.jpg"
   fi
   if [[ -d "$USER_MENU" && ! -L "$USER_MENU" ]]; then
@@ -153,7 +170,7 @@ cmd_enable() {
       src_file="$SRC/$rel"
       user_file="$USER_MENU/$rel"
       if [[ -f "$src_file" && -f "$user_file" && ! -L "$user_file" ]]; then
-        cp "$user_file" "$ROOT$boot/themes/ro/$rel"
+        cp "$user_file" "$dst/$rel"
         restored=$((restored + 1))
       fi
     done
@@ -161,6 +178,83 @@ cmd_enable() {
       echo "Önyükleme ekranı menü görselleri korundu: /var/lib/ro-boot-screen/menu ($restored dosya)"
     fi
   fi
+}
+
+# İki mv arasında kesilen bir değişim kopyayı .ro.old.* adıyla bırakır; onu geri koy.
+restore_interrupted() {
+  local themes_dir="$1" old
+  [[ -e "$themes_dir/ro" || -L "$themes_dir/ro" ]] && return 0
+  for old in "$themes_dir"/.ro.old.*; do
+    if [[ -d "$old" && ! -L "$old" ]]; then
+      mv "$old" "$themes_dir/ro"
+      return 0
+    fi
+  done
+}
+
+clean_leftovers() {
+  local themes_dir="$1"
+  local leftover
+  shopt -s nullglob
+  for leftover in "$themes_dir"/.ro.new.* "$themes_dir"/.ro.old.*; do
+    rm -rf "$leftover"
+  done
+  shopt -u nullglob
+}
+
+# Tema kopyasını aynı dosya sisteminde yan bir dizinde kurup atomik olarak değiştirir.
+# Yarım kalan kopyalamada veya dolu /boot durumunda eski kopya sağlam kalır.
+install_theme_copy() {
+  local boot="$1"
+  local themes_dir="$ROOT$boot/themes"
+  local dst="$themes_dir/ro"
+
+  if [[ -L "$dst" ]]; then
+    echo "Hata: $dst bir sembolik bağ; güvenlik nedeniyle işlem yapılmadı." >&2
+    exit 1
+  fi
+
+  install -d "$themes_dir"
+  restore_interrupted "$themes_dir"
+  clean_leftovers "$themes_dir"
+
+  local stage backup
+  stage="$(mktemp -d "$themes_dir/.ro.new.XXXXXX")"
+  backup="$themes_dir/.ro.old.$$"
+  # Hata durumunda geçici kopyayı temizle; eski kopyaya dokunulmamış olur.
+  trap '[[ -n "${_RO_STAGE:-}" ]] && rm -rf "$_RO_STAGE"; _RO_STAGE=""' EXIT
+  _RO_STAGE="$stage"
+
+  cp -a "$SRC/." "$stage/"
+  apply_user_art "$stage"
+
+  if [[ -L "$dst" ]]; then
+    echo "Hata: $dst bir sembolik bağ; güvenlik nedeniyle işlem yapılmadı." >&2
+    exit 1
+  fi
+
+  if [[ -e "$dst" ]]; then
+    mv "$dst" "$backup"
+    if ! mv "$stage" "$dst"; then
+      mv "$backup" "$dst" || true
+      exit 1
+    fi
+    _RO_STAGE=""
+    rm -rf "$backup"
+  else
+    mv "$stage" "$dst"
+    _RO_STAGE=""
+  fi
+  trap - EXIT
+}
+
+cmd_enable() {
+  need_root enable
+  [[ -f "$SRC/theme.txt" ]] || { echo "Tema dosyaları yok: /usr/share/grub/themes/ro (ro-theme paketi kurulu mu?)" >&2; exit 1; }
+  local boot; boot="$(boot_dir)"
+  [[ -f "$DEFAULTS" ]] || { echo "/etc/default/grub yok." >&2; exit 1; }
+  [[ -f "$DEFAULTS.ro-backup" ]] || cp -a "$DEFAULTS" "$DEFAULTS.ro-backup"
+  install_theme_copy "$boot"
   remove_block
   {
     echo
@@ -179,6 +273,26 @@ cmd_enable() {
   echo "Ro GRUB teması açıldı. Yedek: /etc/default/grub.ro-backup"
 }
 
+cmd_refresh() {
+  need_root refresh
+  has_block || return 0
+  local boot dst
+  boot="$(boot_dir)"
+  dst="$ROOT$boot/themes/ro"
+  if [[ -L "$dst" ]]; then
+    echo "Hata: $dst bir sembolik bağ; güvenlik nedeniyle işlem yapılmadı." >&2
+    exit 1
+  fi
+  restore_interrupted "$ROOT$boot/themes"
+  [[ -d "$dst" ]] || return 0
+  [[ -f "$SRC/theme.txt" ]] || { echo "Tema dosyaları yok: /usr/share/grub/themes/ro (ro-theme paketi kurulu mu?)" >&2; exit 1; }
+  if copy_matches_pkg "$dst"; then
+    return 0
+  fi
+  install_theme_copy "$boot"
+  echo "Ro GRUB tema kopyası yenilendi: $boot/themes/ro"
+}
+
 cmd_disable() {
   need_root disable
   local boot; boot="$(boot_dir)"
@@ -191,28 +305,45 @@ cmd_disable() {
 
 cmd_status() {
   local boot; boot="$(boot_dir)"
-  if has_block; then echo "Ayar: açık (/etc/default/grub içinde Ro bloğu var)"; else echo "Ayar: kapalı"; fi
-  if [[ -d "$ROOT$boot/themes/ro" ]]; then
-    local exclude=()
-    [[ -f "$USER_BG" && ! -L "$USER_BG" ]] && exclude+=(-x bg.jpg)
-    if [[ -d "$USER_MENU" && ! -L "$USER_MENU" ]]; then
-      local rel
-      for rel in "${MENU_ART_FILES[@]}"; do
-        if [[ "$rel" == icons/* && -L "$USER_MENU/icons" ]]; then
-          continue
-        fi
-        if [[ -f "$SRC/$rel" && -f "$USER_MENU/$rel" && ! -L "$USER_MENU/$rel" ]]; then
-          exclude+=(-x "$(basename "$rel")")
-        fi
-      done
+  if [[ -e "$DEFAULTS" && ! -r "$DEFAULTS" ]]; then
+    echo "Ayar: okunamıyor (root gerekir)"
+  elif [[ -d "$ROOT/etc/default" && ( ! -r "$ROOT/etc/default" || ! -x "$ROOT/etc/default" ) ]]; then
+    echo "Ayar: okunamıyor (root gerekir)"
+  elif has_block; then
+    echo "Ayar: açık (/etc/default/grub içinde Ro bloğu var)"
+  else
+    echo "Ayar: kapalı"
+  fi
+  if [[ -d "$ROOT$boot" && ( ! -r "$ROOT$boot" || ! -x "$ROOT$boot" ) ]]; then
+    echo "Kopya: okunamıyor (root gerekir)"
+  elif [[ -d "$ROOT$boot/themes" && ( ! -r "$ROOT$boot/themes" || ! -x "$ROOT$boot/themes" ) ]]; then
+    echo "Kopya: okunamıyor (root gerekir)"
+  elif [[ -L "$ROOT$boot/themes/ro" ]]; then
+    echo "Kopya: $boot/themes/ro bir sembolik bağ (desteklenmiyor)"
+  elif [[ -d "$ROOT$boot/themes/ro" ]]; then
+    if [[ ! -r "$ROOT$boot/themes/ro" || ! -x "$ROOT$boot/themes/ro" ]]; then
+      echo "Kopya: okunamıyor (root gerekir)"
+    elif copy_matches_pkg "$ROOT$boot/themes/ro"; then
+      echo "Kopya: $boot/themes/ro, pakettekiyle aynı"
+    else
+      echo "Kopya: $boot/themes/ro, pakettekinden farklı (güncellemek için: sudo ro-grub-theme enable)"
     fi
-    if diff -rq "${exclude[@]}" "$SRC" "$ROOT$boot/themes/ro" >/dev/null 2>&1; then echo "Kopya: $boot/themes/ro, pakettekiyle aynı"
-    else echo "Kopya: $boot/themes/ro, pakettekinden farklı (güncellemek için: sudo ro-grub-theme enable)"; fi
   else
     echo "Kopya: yok"
   fi
-  if [[ -f "$USER_BG" ]]; then echo "Arka plan: kullanıcının seçimi (Sistem Ayarları > Önyükleme Ekranı)"; else echo "Arka plan: Ro"; fi
-  if [[ -f "$FW_RO" && ! -x "$FW_FEDORA" ]]; then
+  local bg_dir; bg_dir="$(dirname "$USER_BG")"
+  if [[ -d "$bg_dir" && ( ! -r "$bg_dir" || ! -x "$bg_dir" ) ]]; then
+    echo "Arka plan: okunamıyor (root gerekir)"
+  elif [[ -e "$USER_BG" && ! -r "$USER_BG" ]]; then
+    echo "Arka plan: okunamıyor (root gerekir)"
+  elif [[ -f "$USER_BG" ]]; then
+    echo "Arka plan: kullanıcının seçimi (Sistem Ayarları > Önyükleme Ekranı)"
+  else
+    echo "Arka plan: Ro"
+  fi
+  if [[ -d "$ROOT/etc/grub.d" && ( ! -r "$ROOT/etc/grub.d" || ! -x "$ROOT/etc/grub.d" ) ]]; then
+    echo "UEFI satırı: okunamıyor (root gerekir)"
+  elif [[ -f "$FW_RO" && ! -x "$FW_FEDORA" ]]; then
     echo "UEFI satırı: Ro simgeli"
   elif [[ -x "$FW_FEDORA" ]]; then
     echo "UEFI satırı: Fedora'nın, simgesiz (güncellemek için: sudo ro-grub-theme enable)"
@@ -233,6 +364,7 @@ done
 
 case "${ARGS[0]:-}" in
   enable) cmd_enable ;;
+  refresh) cmd_refresh ;;
   disable) cmd_disable ;;
   status) cmd_status ;;
   *) usage; exit 1 ;;
