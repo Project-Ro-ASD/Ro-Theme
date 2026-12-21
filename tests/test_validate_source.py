@@ -196,6 +196,8 @@ def build_source(root: Path):
                     "contents/previews/preview.png",
                     "contents/previews/fullscreenpreview.jpg"):
             write_bytes(look / rel, b"")
+        write_bytes(look / "contents/splash/logo-sheet.png",
+                    b"\x89PNG\r\n\x1a\n" + b"\x00\x00\x00\x0dIHDR" + (1920).to_bytes(4, "big") + (1728).to_bytes(4, "big"))
         write(look / "contents/defaults", defaults(mode, fonts))
         write(look / "metadata.json", json.dumps({"Name[tr]": manifest.THEMES[mode][3]}, indent=2) + "\n")
         write(look / "contents/splash/Splash.qml", "Item { property int stage: 1 }\n")
