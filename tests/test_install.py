@@ -7,7 +7,7 @@ from unittest import mock
 
 from tests import fakes
 from tests.helpers import ROOT  # noqa: F401
-from rotheme import install
+from rotheme import install, manifest
 from rotheme.cli import build_parser
 
 
@@ -65,6 +65,23 @@ class SystemInstallTest(unittest.TestCase):
         dark = self.dest / "usr/share/wallpapers/RoKumul2/contents/images/3840x2160.jpg"
         self.assertEqual(light.stat().st_ino, dark.stat().st_ino)
 
+    def test_system_wallpaper_links(self):
+        self.assertEqual(self.run_install(), 0)
+        wallpapers = self.dest / "usr/share/wallpapers"
+        self.assertEqual(os.readlink(wallpapers / "Default"), manifest.WALLPAPER_PACKAGE)
+        recorded = self.list.read_text().splitlines()
+        self.assertIn("/usr/share/wallpapers/Default", recorded)
+        for images in ("images", "images_dark"):
+            source = wallpapers / manifest.WALLPAPER_PACKAGE / "contents" / images / "3840x2160.jpg"
+            for size in ("5120x2880", "1440x2960"):   # plasma-setup'ın aradığı adlar
+                link = wallpapers / "Default/contents" / images / f"{size}.jxl"
+                self.assertTrue(link.is_symlink())
+                self.assertEqual(link.resolve(), source.resolve())
+                self.assertIn(f"/usr/share/wallpapers/{manifest.WALLPAPER_PACKAGE}/contents/{images}/{size}.jxl",
+                              recorded)
+        self.assertEqual(self.run_install(), 0)       # aynı ağaca yeniden kurulum
+        self.assertEqual(os.readlink(wallpapers / "Default"), manifest.WALLPAPER_PACKAGE)
+
     def test_missing_source_is_reported_and_nothing_written(self):
         (self.src / "platform/plasma/color-schemes/RoLight.colors").unlink()
         with mock.patch("sys.stderr") as stderr:
@@ -98,6 +115,7 @@ class LocalInstallTest(unittest.TestCase):
         self.assertTrue((self.data / "icons/ro-icons-light/index.theme").is_file())
         backups = list((self.data / "ro-theme").glob("yedek-*"))
         self.assertEqual(len(backups), 1)
+        self.assertFalse((self.data / "wallpapers/Default").is_symlink())   # yalnız sistem kurulumunda
         self.assertTrue((backups[0] / "old.txt").is_file())
         self.assertFalse((self.home / ".local/share").exists())
 

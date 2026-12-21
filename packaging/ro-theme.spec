@@ -14,6 +14,12 @@ BuildArch:      noarch
 
 BuildRequires:  python3
 
+# plasma-setup and kde-settings-plasma need system-backgrounds-kde (/usr/share/wallpapers/Default);
+# the Ro wallpaper takes the place of Fedora's package
+Provides:       system-backgrounds-kde = %{version}-%{release}
+Obsoletes:      desktop-backgrounds-kde
+Conflicts:      desktop-backgrounds-kde
+
 Requires:       bash
 Requires:       breeze-cursor-theme
 Requires:       coreutils

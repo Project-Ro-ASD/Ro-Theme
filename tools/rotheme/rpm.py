@@ -123,6 +123,8 @@ def expected_paths(root: Path = ROOT) -> tuple[set[str], set[str]]:
         else:
             files.add(dest)
 
+    files.update(link.format(**manifest.DIRS) for link, _ in manifest.SYSTEM_LINKS)
+
     # Açık simge teması kurulumda sentezlenir: index.theme + ro-icons alt dizinlerine göreli bağlar.
     light = manifest.LIGHT_ICONS["dest"].format(**manifest.DIRS)
     dirs.add(light)
@@ -188,6 +190,11 @@ def check(args, root: Path = ROOT) -> int:
     for pkg in FONT_REQUIRES + PAPIRUS_REQUIRES:
         if pkg not in requires:
             failures.append(f"Requires eksik: {pkg}")
+
+    provides = {line.split()[0] for line in _output(
+        ["rpm", "-qp", "--provides", str(rpm)]).splitlines() if line.strip()}
+    if manifest.SYSTEM_BACKGROUNDS_PROVIDE not in provides:
+        failures.append(f"Provides eksik: {manifest.SYSTEM_BACKGROUNDS_PROVIDE}")
 
     actual_files, actual_dirs = _parse_files(
         _output(["rpm", "-qp", "--qf", FILE_QUERY, str(rpm)]))

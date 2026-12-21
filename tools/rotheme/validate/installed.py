@@ -59,3 +59,18 @@ def _(ctx):
         elif not any(cfg.groups.values()):
             errors.append(f"etc/xdg/{name}: boş yapılandırma")
     yield from _emit(errors, "yapılandırma dosyaları doğru")
+
+
+@check("VAL-PKG-05", "packaging", "kurulu ağaç sistem duvar kâğıdı bağları", target="installed")
+def _(ctx):
+    errors = []
+    for dest, target in manifest.SYSTEM_LINKS:
+        path = ctx.root / dest.format(**manifest.DIRS).lstrip("/")
+        rel = path.relative_to(ctx.root)
+        if not path.is_symlink():
+            errors.append(f"{rel}: sembolik bağ olmalı")
+        elif path.readlink().as_posix() != target:
+            errors.append(f"{rel}: hedef {target} olmalı ({path.readlink()})")
+        elif not path.exists():
+            errors.append(f"{rel}: kırık bağ")
+    yield from _emit(errors, "sistem duvar kâğıdı bağları doğru")
