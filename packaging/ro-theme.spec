@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.2.7
+Version:        2.2.8
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -166,6 +166,13 @@ exit 0
 %doc README.md
 
 %changelog
+* Mon Dec 21 2026 Project Ro-ASD <contact@roasd.org> - 2.2.8-1
+- Default desktop wallpaper is Ro Kumul 2, light and dark; the splash fallback
+  picture is made from it. Existing desktops keep their wallpaper (Ro-Theme#117)
+- Global theme previews show the current panel, icons and windows (Ro-Theme#117)
+- ro-grub-theme enable keeps the accent-coloured menu pictures made by the Boot
+  Screen settings page (Ro-Theme#118)
+
 * Mon Dec 21 2026 Project Ro-ASD <contact@roasd.org> - 2.2.7-1
 - Login splash shows the current wallpaper, blurred, and the logo rings in the
   accent colour (prepared by ro-kde-systemsettings 0.4.2; Ro-Theme#114)
