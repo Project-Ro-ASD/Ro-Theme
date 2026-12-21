@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.2.8
+Version:        2.2.9
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -171,6 +171,12 @@ exit 0
 %doc README.md
 
 %changelog
+* Mon Dec 21 2026 Project Ro-ASD <contact@roasd.org> - 2.2.9-1
+- ro-grub-theme refresh: with the GRUB theme on, a package update renews its copy
+  in /boot; GRUB settings and grub.cfg are not touched (Ro-Theme#96)
+- Selected rows without focus use the soft selection colour, so their text stays
+  readable in Ro Light and Ro Dark (ChangeSelectionColor=true)
+
 * Mon Dec 21 2026 Project Ro-ASD <contact@roasd.org> - 2.2.8-1
 - Default desktop wallpaper is Ro Kumul 2, light and dark; the splash fallback
   picture is made from it. Existing desktops keep their wallpaper (Ro-Theme#117)

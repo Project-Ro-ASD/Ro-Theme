@@ -45,7 +45,7 @@ def scheme(mode: str) -> str:
     theme = manifest.THEMES[mode][0]
     cfg = KConfig()
     cfg.update("[General]", {"Name": manifest.THEMES[mode][2], "ColorScheme": theme})
-    cfg.update("[ColorEffects:Inactive]", {"ChangeSelectionColor": False})
+    cfg.update("[ColorEffects:Inactive]", {"ChangeSelectionColor": True})
     cfg.update("[KDE]", {"ColorScheme": theme, "contrast": 4})
 
     def colors(group, background, alternate, foreground):
