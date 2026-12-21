@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.2.6
+Version:        2.2.7
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -166,6 +166,11 @@ exit 0
 %doc README.md
 
 %changelog
+* Mon Dec 21 2026 Project Ro-ASD <contact@roasd.org> - 2.2.7-1
+- Login splash shows the current wallpaper, blurred, and the logo rings in the
+  accent colour (prepared by ro-kde-systemsettings 0.4.2; Ro-Theme#114)
+- New accounts start Konsole with the Ro Koyu profile (Ro-Theme#115)
+
 * Sun Dec 20 2026 Project Ro-ASD <contact@roasd.org> - 2.2.6-1
 - ro-grub-theme enable keeps the boot screen background chosen in System Settings
   (/var/lib/ro-boot-screen/background.jpg) instead of the packaged one; status
