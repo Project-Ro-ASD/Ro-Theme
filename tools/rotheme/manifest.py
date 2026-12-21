@@ -201,6 +201,16 @@ LIGHT_ICONS = {
     "inherits": "Papirus-Light",
 }
 
+# B-39: system-backgrounds-kde'yi ro-theme sağlar. plasma-setup açılış görselini wallpapers/Default altında bu .jxl
+# adlarıyla arar; Qt biçimi içerikten tanıdığı için JPEG'e bağ yeterli. Yalnız sistem kurulumunda: (bağ, göreli hedef).
+# .png adı eklenmez: plasma-setup derlemede Default/5120x2880.png görürse koddaki adları .png'ye çevirir.
+SYSTEM_BACKGROUNDS_PROVIDE = "system-backgrounds-kde"
+SYSTEM_LINKS: tuple[tuple[str, str], ...] = (
+    ("{datadir}/wallpapers/Default", WALLPAPER_PACKAGE),
+    *((f"{{datadir}}/wallpapers/{WALLPAPER_PACKAGE}/contents/{images}/{size}.jxl", "3840x2160.jpg")
+      for images in ("images", "images_dark") for size in ("5120x2880", "1440x2960")),
+)
+
 # Kurulumdan sonra aynı içerikli görselleri hardlink'le birleştirilecek ağaçlar
 HARDLINK_TREES = ("{datadir}/wallpapers", "{datadir}/ro-theme/wallpapers", "{datadir}/plasma/look-and-feel")
 
