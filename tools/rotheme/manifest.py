@@ -153,6 +153,11 @@ INSTALL: tuple[Entry, ...] = (
     # GTK titlebar buttons find the Ro decoration SVGs under the writable data dir (Plasma sources this at login)
     Entry("platform/plasma/env/ro-gtk-decoration-buttons.sh",
           "{sysconfdir}/xdg/plasma-workspace/env/ro-gtk-decoration-buttons.sh", config=True, local=False),
+    # TRM-05: yeni hesapta Konsole "Ro Koyu" ile açılır. /etc/xdg/konsolerc konsole-part'ın olduğu için dosya
+    # Ro'nun kendi dizininde durur; betik dizini XDG_CONFIG_DIRS'in sonuna ekler (kullanıcının dosyası üstündür).
+    Entry("platform/konsole/konsolerc", "{datadir}/ro-theme/xdg/konsolerc", local=False),
+    Entry("platform/plasma/env/ro-config-dirs.sh",
+          "{sysconfdir}/xdg/plasma-workspace/env/ro-config-dirs.sh", config=True, local=False),
     Entry("platform/grub/ro", "{datadir}/grub/themes/ro", local=False),
     Entry("platform/plymouth/ro-theme", "{datadir}/plymouth/themes/ro-theme", local=False),
     Entry("platform/plasmalogin/20-ro-theme.conf", "{prefix}/lib/plasmalogin/plasmalogin.conf.d/20-ro-theme.conf",
@@ -615,6 +620,8 @@ SYSTEM_FILES = (
     "{sysconfdir}/profile.d/ro-prompt.sh",
     "{sysconfdir}/xdg/plasma-workspace/env/ro-discover-first-login.sh",
     "{sysconfdir}/xdg/plasma-workspace/env/ro-gtk-decoration-buttons.sh",
+    "{sysconfdir}/xdg/plasma-workspace/env/ro-config-dirs.sh",
+    "{datadir}/ro-theme/xdg/konsolerc",
     "{datadir}/kconf_update/ro-theme-aurorae-plugin.upd",
     *(f"{{sysconfdir}}/xdg/{name}" for name in XDG_FILES),
 )

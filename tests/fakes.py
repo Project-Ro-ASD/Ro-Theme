@@ -178,6 +178,8 @@ def make_source(root: Path) -> Path:
     write(root / "platform/shell/ro-prompt.sh", "#\n")
     write(root / "platform/plasma/env/ro-discover-first-login.sh", "#\n")
     write(root / "platform/plasma/env/ro-gtk-decoration-buttons.sh", "#\n")
+    write(root / "platform/plasma/env/ro-config-dirs.sh", "#\n")
+    write(root / "platform/konsole/konsolerc", "[Desktop Entry]\nDefaultProfile=RoDark.profile\n")
     write(root / "platform/kconf_update/ro-theme-aurorae-plugin.upd", "Version=6\n")
     write(root / "platform/kconf_update/ro-theme-aurorae-plugin.sh", "#\n")
     write(root / "platform/grub/ro/theme.txt", "title-text: Ro\n")
