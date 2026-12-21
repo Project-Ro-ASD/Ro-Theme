@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.3.1
+Version:        2.3.2
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -177,6 +177,10 @@ exit 0
 %doc README.md
 
 %changelog
+* Tue Dec 22 2026 Project Ro-ASD <contact@roasd.org> - 2.3.2-1
+- Provide system-backgrounds-kde and replace desktop-backgrounds-kde: the
+  system default wallpaper (/usr/share/wallpapers/Default) is the Ro scene
+
 * Tue Dec 22 2026 Project Ro-ASD <contact@roasd.org> - 2.3.1-1
 - New panels pin Firefox again when it is installed; without it the panel has no
   empty icon. Existing panels are not changed
