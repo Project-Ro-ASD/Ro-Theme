@@ -230,8 +230,10 @@ PANEL = {
     "floating": True,
     "launcher": ("org.ro.launcher", "org.kde.plasma.kickoff"),   # ilki varsa o, yoksa ikincisi
     "launcher_icon": "start-here",
-    "task_launchers": ("org.kde.dolphin.desktop", "org.kde.konsole.desktop",
+    "task_launchers": ("org.kde.dolphin.desktop", "org.kde.konsole.desktop", "org.mozilla.firefox.desktop",
                        "systemsettings.desktop"),
+    # Her imajda olmayan uygulamalar: yalnız kuruluysa sabitlenir (kurulu değilken panelde boş simge kalıyordu).
+    "task_launchers_optional": ("org.mozilla.firefox.desktop",),
     "tray_items": ("org.kde.plasma.networkmanagement", "org.kde.plasma.bluetooth", "org.kde.plasma.volume",
                    "org.kde.plasma.notifications", "org.kde.plasma.battery"),
     # Ro Control Center kuruluysa tepsinin yanına gelir (TEP-06, 2026-12-08). Karşıladığı öğeler KDE

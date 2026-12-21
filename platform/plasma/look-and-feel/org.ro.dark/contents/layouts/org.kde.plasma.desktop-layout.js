@@ -49,7 +49,13 @@ safeAdd(bar, "org.kde.plasma.panelspacer");
 var tasks = safeAdd(bar, "org.kde.plasma.icontasks");
 if (tasks) {
     tasks.currentConfigGroup = ["General"];
-    tasks.writeConfig("launchers", "applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop,applications:systemsettings.desktop");
+    var launchers = [
+        "applications:org.kde.dolphin.desktop",
+        "applications:org.kde.konsole.desktop",
+        applicationExists("org.mozilla.firefox.desktop") ? "applications:org.mozilla.firefox.desktop" : "",
+        "applications:systemsettings.desktop"
+    ];
+    tasks.writeConfig("launchers", launchers.filter(function (l) { return l !== ""; }).join(","));
     tasks.writeConfig("showOnlyCurrentScreen", "true");
     tasks.writeConfig("showOnlyCurrentDesktop", "false");
     tasks.writeConfig("groupingStrategy", "1");
