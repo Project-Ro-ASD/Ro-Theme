@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "RoKirpi",
+    "Name": "Ro Hedgehog",
+    "Name[tr]": "Ro Kirpi",
+    "Description": "Photo wallpaper: Hedgehog",
+    "Description[tr]": "Fotoğraf duvar kâğıdı: Kirpi",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "Enes Malik ARSLAN"
+      }
+    ]
+  },
+  "KPackageStructure": "Wallpaper/Images"
+}

@@ -149,6 +149,9 @@ def make_source(root: Path) -> Path:
     write(root / "assets/wallpapers/RoDuz/metadata.json", "{}\n")
     write(root / "assets/wallpapers/RoDuz/contents/images/3840x2160.jpg", b"png")
     write(root / "assets/wallpapers/RoDuz/contents/images_dark/3840x2160.jpg", b"png")
+    for name in ("RoGunbatimi", "RoKirpi", "RoTeleferik"):
+        write(root / f"assets/wallpapers/{name}/metadata.json", "{}\n")
+        write(root / f"assets/wallpapers/{name}/contents/images/3840x2160.jpg", name.encode())
     write(root / "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-peek-desktop.js", "// güncelleme\n")
     write(root / "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.8.js", "// güncelleme\n")
     write(root / "platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.11.js", "// güncelleme\n")

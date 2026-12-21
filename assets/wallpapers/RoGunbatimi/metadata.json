@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "RoGunbatimi",
+    "Name": "Ro Sunset",
+    "Name[tr]": "Ro Gün Batımı",
+    "Description": "Photo wallpaper: Sunset",
+    "Description[tr]": "Fotoğraf duvar kâğıdı: Gün Batımı",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "Enes Malik ARSLAN"
+      }
+    ]
+  },
+  "KPackageStructure": "Wallpaper/Images"
+}

@@ -1,0 +1,16 @@
+{
+  "KPlugin": {
+    "Id": "RoTeleferik",
+    "Name": "Ro Cable Car",
+    "Name[tr]": "Ro Teleferik",
+    "Description": "Photo wallpaper: Cable Car",
+    "Description[tr]": "Fotoğraf duvar kâğıdı: Teleferik",
+    "License": "CC-BY-SA-4.0",
+    "Authors": [
+      {
+        "Name": "Enes Malik ARSLAN"
+      }
+    ]
+  },
+  "KPackageStructure": "Wallpaper/Images"
+}
