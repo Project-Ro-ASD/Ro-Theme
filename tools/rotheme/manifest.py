@@ -22,7 +22,7 @@ THEMES = {
 DEFAULT_THEME = "dark"
 LAYOUT_TEMPLATE = "org.ro.desktop"
 # Tek duvar kâğıdı paketi: Plasma açık şemada contents/images, koyuda contents/images_dark seçer.
-WALLPAPER_PACKAGE = "Ro"
+WALLPAPER_PACKAGE = "RoKumul2"
 # WD-25: ro-kwin-aurorae (Ro-KDE-KWin), Aurorae v2 with the caption centred on the whole title bar
 AURORAE_LIBRARY = "org.ro.kwin.aurorae"
 ICON_THEME = {"light": "ro-icons-light", "dark": "ro-icons"}
