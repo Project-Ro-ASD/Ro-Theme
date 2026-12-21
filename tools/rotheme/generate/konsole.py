@@ -52,7 +52,7 @@ def _scheme(c: Group, dark: bool) -> str:
 
 # TRM-04/05: blok imleç, ön plan rengi; yazı tipi sistemin eş aralıklı yazı tipi (FNT-02) olduğu için yazılmaz.
 # TRM-06: iki profil, şema dışında aynı (Konsole açık/koyu geçişte profilin tamamını uygular).
-# Profiller yalnız kurulur: /etc/xdg/konsolerc konsole-part paketinin; varsayılan ve eşitleme kullanıcıda (TRM-05).
+# Yeni hesabın varsayılanı Ro Koyu'dur (platform/konsole/konsolerc, TRM-05); açık/koyu eşitlemeyi kullanıcı açar.
 PROFILE_NAMES = {"RoDark": "Ro Koyu", "RoLight": "Ro Açık"}
 
 
