@@ -41,7 +41,7 @@ def scheme(t: Tokens, theme: str) -> KConfig:
         "IntensityEffect": "2",
     }
     cfg.groups["[ColorEffects:Inactive]"] = {
-        "ChangeSelectionColor": "false",
+        "ChangeSelectionColor": "true",
         "Color": rgb(c.textSecondary),
         "ColorAmount": "0.025",
         "ColorEffect": "2",

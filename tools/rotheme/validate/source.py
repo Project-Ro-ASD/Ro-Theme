@@ -353,7 +353,7 @@ def _(ctx):
     yield from _emit(errors, "şema kontrastları yeterli")
 
 
-@check("VAL-SCH-03", "plasma", "seçim rengi değişmezliği")
+@check("VAL-SCH-03", "plasma", "odak dışı seçim rengi")
 def _(ctx):
     errors = []
     for mode in ("light", "dark"):
@@ -362,9 +362,9 @@ def _(ctx):
         cfg, error = read_kconfig(path)
         if error:
             errors.append(error)
-        elif (cfg.get("[ColorEffects:Inactive]", "ChangeSelectionColor") or "").lower() != "false":
-            errors.append(f"{path.name}: ChangeSelectionColor=false olmalı")
-    yield from _emit(errors, "seçim rengi sabit")
+        elif (cfg.get("[ColorEffects:Inactive]", "ChangeSelectionColor") or "").lower() != "true":
+            errors.append(f"{path.name}: ChangeSelectionColor=true olmalı (odak dışı seçimde yazı okunur kalsın)")
+    yield from _emit(errors, "odak dışı seçim okunur")
 
 
 @check("VAL-SCH-04", "plasma", "alternatif satır ayrımı")
