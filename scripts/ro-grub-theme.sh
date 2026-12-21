@@ -20,6 +20,32 @@ FW_FEDORA="$ROOT/etc/grub.d/30_uefi-firmware"
 FW_RO="$ROOT/etc/grub.d/30_ro-uefi-firmware"
 # Sistem Ayarları > Önyükleme Ekranı'nda seçilen arka plan (Ro-KDE-SystemSettings #54); varsa temanın bg.jpg'si yerine konur.
 USER_BG="$ROOT/var/lib/ro-boot-screen/background.jpg"
+# Vurgu rengi modunda üretilen menü görselleri; yalnızca bu sabit listedeki ve pakette bulunan dosyalar geri konur.
+USER_MENU="$ROOT/var/lib/ro-boot-screen/menu"
+MENU_ART_FILES=(
+  select_c.png
+  select_e.png
+  select_n.png
+  select_ne.png
+  select_nw.png
+  select_s.png
+  select_se.png
+  select_sw.png
+  select_w.png
+  scrollbar_thumb_c.png
+  scrollbar_thumb_e.png
+  scrollbar_thumb_n.png
+  scrollbar_thumb_ne.png
+  scrollbar_thumb_nw.png
+  scrollbar_thumb_s.png
+  scrollbar_thumb_se.png
+  scrollbar_thumb_sw.png
+  scrollbar_thumb_w.png
+  icons/ro.png
+  icons/fedora.png
+  icons/gnu-linux.png
+  icons/linux.png
+)
 BEGIN='# BEGIN ro-theme (ro-grub-theme tarafından yönetilir; kaldırmak için: ro-grub-theme disable)'
 END='# END ro-theme'
 
@@ -118,6 +144,23 @@ cmd_enable() {
     cp "$USER_BG" "$ROOT$boot/themes/ro/bg.jpg"
     echo "Önyükleme ekranı arka planı korundu: /var/lib/ro-boot-screen/background.jpg"
   fi
+  if [[ -d "$USER_MENU" && ! -L "$USER_MENU" ]]; then
+    local restored=0 rel src_file user_file
+    for rel in "${MENU_ART_FILES[@]}"; do
+      if [[ "$rel" == icons/* && -L "$USER_MENU/icons" ]]; then
+        continue
+      fi
+      src_file="$SRC/$rel"
+      user_file="$USER_MENU/$rel"
+      if [[ -f "$src_file" && -f "$user_file" && ! -L "$user_file" ]]; then
+        cp "$user_file" "$ROOT$boot/themes/ro/$rel"
+        restored=$((restored + 1))
+      fi
+    done
+    if [[ "$restored" -gt 0 ]]; then
+      echo "Önyükleme ekranı menü görselleri korundu: /var/lib/ro-boot-screen/menu ($restored dosya)"
+    fi
+  fi
   remove_block
   {
     echo
@@ -151,7 +194,18 @@ cmd_status() {
   if has_block; then echo "Ayar: açık (/etc/default/grub içinde Ro bloğu var)"; else echo "Ayar: kapalı"; fi
   if [[ -d "$ROOT$boot/themes/ro" ]]; then
     local exclude=()
-    [[ -f "$USER_BG" ]] && exclude=(-x bg.jpg)
+    [[ -f "$USER_BG" && ! -L "$USER_BG" ]] && exclude+=(-x bg.jpg)
+    if [[ -d "$USER_MENU" && ! -L "$USER_MENU" ]]; then
+      local rel
+      for rel in "${MENU_ART_FILES[@]}"; do
+        if [[ "$rel" == icons/* && -L "$USER_MENU/icons" ]]; then
+          continue
+        fi
+        if [[ -f "$SRC/$rel" && -f "$USER_MENU/$rel" && ! -L "$USER_MENU/$rel" ]]; then
+          exclude+=(-x "$(basename "$rel")")
+        fi
+      done
+    fi
     if diff -rq "${exclude[@]}" "$SRC" "$ROOT$boot/themes/ro" >/dev/null 2>&1; then echo "Kopya: $boot/themes/ro, pakettekiyle aynı"
     else echo "Kopya: $boot/themes/ro, pakettekinden farklı (güncellemek için: sudo ro-grub-theme enable)"; fi
   else
