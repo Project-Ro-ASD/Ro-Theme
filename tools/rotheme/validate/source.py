@@ -765,9 +765,11 @@ def _(ctx):
 @check("VAL-GLO-01", "plasma", "global tema paket varlığı")
 def _(ctx):
     required = ("metadata.json", "contents/defaults", "contents/splash/Splash.qml", "contents/splash/login.jpg",
-                "contents/splash/wallpaper-blur.jpg",
+                "contents/splash/wallpaper-blur.jpg", "contents/splash/logo-sheet.png",
                 "contents/previews/preview.png", "contents/previews/fullscreenpreview.jpg")
     errors = []
+    splash_bytes = {}
+    sheet_bytes = {}
     for mode in ("light", "dark"):
         path = ctx.root / manifest.look_dir(mode)
         for rel in required:
@@ -780,14 +782,47 @@ def _(ctx):
             name = data.get("Name[tr]") or data.get("KPlugin", {}).get("Name[tr]")
             if not name:
                 errors.append(f"{manifest.look_dir(mode)}/metadata.json: Name[tr] tanımlı olmalı")
-        text, error = read_text(path / "contents/splash/Splash.qml")
+        splash_path = path / "contents/splash/Splash.qml"
+        text, error = read_text(splash_path)
         if error:
             errors.append(error)
         else:
+            splash_bytes[mode] = splash_path.read_bytes()
             if not re.search(r"property\s+int\s+stage\b", text):
                 errors.append(f"{manifest.look_dir(mode)}/contents/splash/Splash.qml: property int stage yok")
             if re.search(r"#30c7e0", text, re.I):
                 errors.append(f"{manifest.look_dir(mode)}/contents/splash/Splash.qml: eski #30C7E0 rengi olmamalı")
+        sheet_path = path / "contents/splash/logo-sheet.png"
+        if sheet_path.is_file():
+            size = _png_size(sheet_path)
+            if size != (1920, 1728):
+                errors.append(f"{manifest.look_dir(mode)}/contents/splash/logo-sheet.png: 1920x1728 PNG olmalı (şu an {size})")
+            else:
+                sheet_bytes[mode] = sheet_path.read_bytes()
+    if len(splash_bytes) == 2 and splash_bytes["light"] != splash_bytes["dark"]:
+        errors.append("org.ro.light ve org.ro.dark Splash.qml dosyaları birebir aynı olmalı")
+    if len(sheet_bytes) == 2 and sheet_bytes["light"] != sheet_bytes["dark"]:
+        errors.append("org.ro.light ve org.ro.dark logo-sheet.png dosyaları birebir aynı olmalı")
+    plymouth_dir = ctx.root / manifest.PLYMOUTH_DIR
+    dark_sheet = ctx.root / manifest.look_dir("dark") / "contents/splash/logo-sheet.png"
+    if dark_sheet.is_file() and plymouth_dir.is_dir() and dark_sheet.stat().st_size > 1024:
+        try:
+            from PIL import Image
+            with Image.open(dark_sheet) as sheet_img:
+                sheet_rgba = sheet_img.convert("RGBA")
+                for index in range(1, 87):
+                    frame_path = plymouth_dir / f"throbber-{index:04d}.png"
+                    if not frame_path.is_file() or frame_path.stat().st_size <= 64:
+                        break
+                    col = (index - 1) % 10
+                    row = (index - 1) // 10
+                    cell = sheet_rgba.crop((col * 192, row * 192, (col + 1) * 192, (row + 1) * 192))
+                    with Image.open(frame_path) as frame_img:
+                        if cell.tobytes() != frame_img.convert("RGBA").tobytes():
+                            errors.append(f"logo-sheet.png: {frame_path.name} karesiyle uyuşmuyor")
+                            break
+        except ImportError:
+            pass
     yield from _emit(errors, "global tema paketleri bütün")
 
 
