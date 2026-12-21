@@ -57,7 +57,7 @@ class ApplyTest(unittest.TestCase):
         self.assertIn("--file plasmarc --group Theme --key name RoDark", log)
         self.assertIn("--file kscreenlockerrc --group Greeter --group Wallpaper "
                       "--group org.kde.image --group General --key Blur false", log)
-        self.assertIn(f"plasma-apply-wallpaperimage {self.data}/ro-theme/wallpapers/dark.jpg", log)
+        self.assertIn(f"plasma-apply-wallpaperimage {self.data}/wallpapers/RoKumul2", log)
         self.assertIn("org.kde.KWin /KWin reconfigure", log)
         self.assertIn("--key kwin4_effect_scaleEnabled --delete", log)
         backups = list((self.config / "ro-theme").glob("backup-*"))
@@ -70,7 +70,7 @@ class ApplyTest(unittest.TestCase):
         log = self.log.read_text()
         self.assertIn("plasma-apply-colorscheme RoLight", log)
         self.assertIn("--file kdeglobals --group KDE --key LookAndFeelPackage org.ro.light", log)
-        self.assertIn(f"wallpapers/light.jpg", log)
+        self.assertIn(f"plasma-apply-wallpaperimage {self.data}/wallpapers/RoKumul2", log)
 
     def test_apply_writes_global_theme_and_lock_screen_missing_from_defaults(self):
         # Gerçek paket defaults'u bu anahtarları içermez; ro apply yine de yazmalı.
@@ -80,7 +80,7 @@ class ApplyTest(unittest.TestCase):
         path.write_text("\n".join(kept) + "\n")
         self.assertEqual(self.run_apply("dark"), 0)
         log = self.log.read_text()
-        image = (self.data / "ro-theme/wallpapers/dark.jpg").as_uri()
+        image = (self.data / "wallpapers/RoKumul2").as_uri()
         self.assertIn("--file kdeglobals --group KDE --key LookAndFeelPackage org.ro.dark", log)
         self.assertIn("--file kscreenlockerrc --group Greeter --key WallpaperPlugin org.kde.image", log)
         self.assertIn("--file kscreenlockerrc --group Greeter --group Wallpaper "

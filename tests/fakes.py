@@ -26,8 +26,8 @@ Theme=org.ro.{mode}
 WallpaperPlugin=org.kde.image
 
 [kscreenlockerrc][Greeter][Wallpaper][org.kde.image][General]
-Image=file:///usr/share/wallpapers/Ro/
-PreviewImage=file:///usr/share/wallpapers/Ro/
+Image=file:///usr/share/wallpapers/RoKumul2/
+PreviewImage=file:///usr/share/wallpapers/RoKumul2/
 Blur=false
 
 [kwinrc][org.kde.kdecoration2]
@@ -35,7 +35,7 @@ library=org.ro.kwin.aurorae
 theme=__aurorae__svg__{theme}
 
 [Wallpaper]
-Image=file:///usr/share/wallpapers/Ro/
+Image=file:///usr/share/wallpapers/RoKumul2/
 """
 
 XDG = """[General]
@@ -80,18 +80,7 @@ def make_source(root: Path) -> Path:
         write(root / "platform/konsole/RoLight.profile", "[General]\nName=Ro Açık\n")
         write(root / "platform/kwin/aurorae" / theme / "metadata.desktop", "[Desktop Entry]\nName=" + theme + "\n")
         write(root / "platform/kwin/aurorae" / theme / "decoration.svg", "<svg/>\n")
-        wbase = root / "assets/wallpapers" / theme
-        write(wbase / "metadata.json", "{}\n")
-        write(wbase / "contents/images/1920x1080.jpg", b"ayni-gorsel")
-        write(wbase / "contents/images/3840x2160.jpg", b"ayni-gorsel")
-    write(root / "assets/wallpapers/light.jpg", b"duvar-light")
-    write(root / "assets/wallpapers/dark.jpg", b"duvar-dark")
     write(root / "assets/wallpapers/loginv2.jpg", b"giris")
-    write(root / "assets/wallpapers/Ro/metadata.json", "{}\n")
-    write(root / "assets/wallpapers/Ro/contents/images/1920x1080.jpg", b"ayni-gorsel")
-    write(root / "assets/wallpapers/Ro/contents/images/3840x2160.jpg", b"ayni-gorsel")
-    write(root / "assets/wallpapers/Ro/contents/images_dark/1920x1080.jpg", b"ayni-gorsel")
-    write(root / "assets/wallpapers/Ro/contents/images_dark/3840x2160.jpg", b"ayni-gorsel")
     write(root / "dist/qml/RoTokens.qml", "pragma Singleton\n")
     for name in ("qmldir", "RoTokens.qml", "RoBrand.qml", "DawnScene.qml", "RoGreeting.qml", "RoNavButton.qml"):
         write(root / "platform/qml/org/ro/theme" / name, "// modül\n")
@@ -182,6 +171,8 @@ def make_source(root: Path) -> Path:
     write(root / "platform/konsole/konsolerc", "[Desktop Entry]\nDefaultProfile=RoDark.profile\n")
     write(root / "platform/kconf_update/ro-theme-aurorae-plugin.upd", "Version=6\n")
     write(root / "platform/kconf_update/ro-theme-aurorae-plugin.sh", "#\n")
+    write(root / "platform/kconf_update/ro-theme-old-wallpapers.upd", "Version=6\n")
+    write(root / "platform/kconf_update/ro-theme-old-wallpapers.sh", "#\n")
     write(root / "platform/grub/ro/theme.txt", "title-text: Ro\n")
     write(root / "platform/plymouth/ro-theme/ro-theme.plymouth", "[Plymouth Theme]\nName=Ro\n")
     write(root / "platform/plasmalogin/20-ro-theme.conf", "[Greeter]\nWallpaperPlugin=org.kde.image\n")

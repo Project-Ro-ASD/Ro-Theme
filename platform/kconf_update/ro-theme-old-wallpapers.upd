@@ -1,0 +1,4 @@
+# Ro-Theme 2.3.0: the first Ro wallpapers (Ro, Ro Dark, Ro Light) are gone; desktops that used them get Ro Kumul 2.
+Version=6
+Id=ro-theme-2.3.0-old-wallpapers
+Script=ro-theme-old-wallpapers.sh,sh

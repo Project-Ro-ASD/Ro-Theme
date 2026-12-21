@@ -61,8 +61,8 @@ class SystemInstallTest(unittest.TestCase):
 
     def test_identical_images_are_hardlinked(self):
         self.assertEqual(self.run_install(), 0)
-        light = self.dest / "usr/share/wallpapers/RoLight/contents/images/1920x1080.jpg"
-        dark = self.dest / "usr/share/wallpapers/RoDark/contents/images/1920x1080.jpg"
+        light = self.dest / "usr/share/wallpapers/RoKumul1/contents/images/3840x2160.jpg"
+        dark = self.dest / "usr/share/wallpapers/RoKumul2/contents/images/3840x2160.jpg"
         self.assertEqual(light.stat().st_ino, dark.stat().st_ino)
 
     def test_missing_source_is_reported_and_nothing_written(self):
