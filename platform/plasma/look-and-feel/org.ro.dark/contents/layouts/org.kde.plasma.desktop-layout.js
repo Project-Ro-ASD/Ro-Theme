@@ -8,8 +8,8 @@ function safeAdd(panel, id) {
     }
 }
 
-var wallpaperPath = "/usr/share/wallpapers/Ro";
-var userWallpaperPath = userDataPath("data") + "/wallpapers/Ro";
+var wallpaperPath = "/usr/share/wallpapers/RoKumul2";
+var userWallpaperPath = userDataPath("data") + "/wallpapers/RoKumul2";
 if (!fileExists(wallpaperPath) && fileExists(userWallpaperPath)) {
     wallpaperPath = userWallpaperPath;
 }
