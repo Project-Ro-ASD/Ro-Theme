@@ -128,6 +128,19 @@ def _synthesize_light_icons(base: Path, light: Path, files: set[Path], dirs: set
     files.add(index)
 
 
+def _link_system(destroot: Path, files: set[Path], dirs: set[Path]) -> None:
+    """Sistem duvar kâğıdı bağları (manifest.SYSTEM_LINKS)."""
+    for dest, target in manifest.SYSTEM_LINKS:
+        link = _targets(dest, destroot)
+        _ensure_dir(link.parent, dirs)
+        if link.is_dir() and not link.is_symlink():
+            raise IsADirectoryError(f"hedefte dizin var: {link}")
+        if link.exists() or link.is_symlink():
+            link.unlink()
+        os.symlink(target, link)
+        files.add(link)
+
+
 def _hardlink_trees(roots: list[Path]) -> int:
     """Baytları ve izinleri özdeş .jpg/.png dosyalarını ilk kopyaya bağlar."""
     seen: dict[tuple[str, int], Path] = {}
@@ -239,6 +252,7 @@ def install(root: Path | None = None, destroot: Path | None = None, data_home: P
         _synthesize_light_icons(_local_target("{datadir}/icons/ro-icons", data_home) if local
                                 else _targets("{datadir}/icons/ro-icons", destroot), icons, files, dirs)
         if not local:
+            _link_system(destroot, files, dirs)
             _ensure_dir(destroot / manifest.STAMP_DIR.lstrip("/"), dirs)
         linked = _hardlink_trees([_local_target(t, data_home) if local else _targets(t, destroot)
                                   for t in manifest.HARDLINK_TREES])

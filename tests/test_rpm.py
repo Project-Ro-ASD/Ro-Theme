@@ -7,7 +7,7 @@ from types import SimpleNamespace
 from unittest import mock
 
 from tests.helpers import ROOT
-from rotheme import rpm
+from rotheme import manifest, rpm
 
 
 def write_exec(path: Path, text: str) -> None:
@@ -25,6 +25,14 @@ case "$1" in
 esac
 exit 1
 """
+
+
+class SpecBackgroundsTest(unittest.TestCase):
+    def test_spec_replaces_fedora_backgrounds(self):
+        lines = {" ".join(line.split()) for line in (ROOT / rpm.SPEC).read_text(encoding="utf-8").splitlines()}
+        self.assertIn(f"Provides: {manifest.SYSTEM_BACKGROUNDS_PROVIDE} = %{{version}}-%{{release}}", lines)
+        self.assertIn("Obsoletes: desktop-backgrounds-kde", lines)
+        self.assertIn("Conflicts: desktop-backgrounds-kde", lines)
 
 
 class RpmBuildTest(unittest.TestCase):
@@ -83,6 +91,7 @@ class RpmBuildTest(unittest.TestCase):
 RPM_SCRIPT = """#!/bin/sh
 case "$*" in
   *--requires*) cat "$RPM_FIXTURE/requires" ;;
+  *--provides*) cat "$RPM_FIXTURE/provides" ;;
   *--qf*FILENAMES*) cat "$RPM_FIXTURE/files" ;;
   *--qf*) cat "$RPM_FIXTURE/meta" ;;
   *) exit 1 ;;
@@ -91,7 +100,7 @@ esac
 
 
 class RpmCheckTest(unittest.TestCase):
-    def run_check(self, mutate=None) -> int:
+    def run_check(self, mutate=None, provides="system-backgrounds-kde = 2.0.0-1.fc44\n") -> int:
         files, dirs = rpm.expected_paths(ROOT)
         with tempfile.TemporaryDirectory() as d:
             d = Path(d)
@@ -101,6 +110,7 @@ class RpmCheckTest(unittest.TestCase):
             (fixture / "requires").write_text(
                 "google-noto-sans-fonts\ngoogle-noto-sans-mono-fonts\nrsms-inter-fonts\n"
                 "papirus-icon-theme\npapirus-icon-theme-dark\npapirus-icon-theme-light\n")
+            (fixture / "provides").write_text("ro-theme = 2.0.0-1.fc44\n" + provides)
             lines = [f"{p}\t0100644" for p in sorted(files)]
             lines += [f"{p}\t040755" for p in sorted(dirs | {"/usr/share", "/usr"})]
             if mutate:
@@ -119,6 +129,9 @@ class RpmCheckTest(unittest.TestCase):
 
     def test_valid_package_passes(self):
         self.assertEqual(self.run_check(), 0)
+
+    def test_missing_backgrounds_provide_fails(self):
+        self.assertEqual(self.run_check(provides=""), 1)
 
     def test_missing_file_fails(self):
         missing = sorted(rpm.expected_paths(ROOT)[0])[0]
