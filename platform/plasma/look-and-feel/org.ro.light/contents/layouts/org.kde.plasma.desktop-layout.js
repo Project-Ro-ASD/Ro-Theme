@@ -52,10 +52,10 @@ if (tasks) {
     var launchers = [
         "applications:org.kde.dolphin.desktop",
         "applications:org.kde.konsole.desktop",
-        applicationExists("org.mozilla.firefox.desktop") ? "applications:org.mozilla.firefox.desktop" : "",
+        "preferred://browser",
         "applications:systemsettings.desktop"
     ];
-    tasks.writeConfig("launchers", launchers.filter(function (l) { return l !== ""; }).join(","));
+    tasks.writeConfig("launchers", launchers.join(","));
     tasks.writeConfig("showOnlyCurrentScreen", "true");
     tasks.writeConfig("showOnlyCurrentDesktop", "false");
     tasks.writeConfig("groupingStrategy", "1");

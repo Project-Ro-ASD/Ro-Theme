@@ -3,7 +3,7 @@
 %global clamp_mtime_to_source_date_epoch 0
 
 Name:           ro-theme
-Version:        2.3.3
+Version:        2.3.4
 Release:        1%{?dist}
 Summary:        Ro Desktop KDE Plasma theme package
 Summary(tr):    Ro Masaüstü KDE Plasma tema paketi
@@ -177,6 +177,11 @@ exit 0
 %doc README.md
 
 %changelog
+* Tue Dec 22 2026 Project Ro-ASD <contact@roasd.org> - 2.3.4-1
+- New panels pin the default web browser (preferred://browser) instead of
+  Firefox, so the icon follows the browser the user chose. Existing panels are
+  not changed
+
 * Tue Dec 22 2026 Project Ro-ASD <contact@roasd.org> - 2.3.3-1
 - Three photo wallpapers by Enes Malik ARSLAN: Ro Sunset, Ro Hedgehog and
   Ro Cable Car (CC-BY-SA-4.0)
