@@ -29,16 +29,16 @@ class LayoutTest(unittest.TestCase):
         for path in self.global_layouts:
             self.assertIn(path, self.files)
 
-    def test_firefox_yalniz_kuruluysa_sabitlenir(self):
+    def test_tarayici_kisayolu_varsayilani_izler(self):
         expected = ('"applications:org.kde.dolphin.desktop"', '"applications:org.kde.konsole.desktop"',
-                    'applicationExists("org.mozilla.firefox.desktop") ? "applications:org.mozilla.firefox.desktop" : ""',
-                    '"applications:systemsettings.desktop"')
+                    '"preferred://browser"', '"applications:systemsettings.desktop"')
         for path in (self.template, *self.global_layouts):
             with self.subTest(path=path):
                 text = self.files[path].decode()
                 block = re.search(r"var launchers = \[(.*?)\];", text, re.S).group(1)
                 self.assertEqual(tuple(e.strip() for e in block.split(",\n")), expected)
-                self.assertIn('launchers.filter(function (l) { return l !== ""; }).join(",")', text)
+                self.assertIn('tasks.writeConfig("launchers", launchers.join(","))', text)
+                self.assertNotIn("firefox", text)
 
     def test_sablon_panel_silmez(self):
         text = self.files[self.template].decode()

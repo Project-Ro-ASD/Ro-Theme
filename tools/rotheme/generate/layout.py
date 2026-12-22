@@ -113,9 +113,7 @@ def _clock_font(t) -> tuple[str, str]:
 def _panel(t) -> str:
     p = manifest.PANEL
     launcher, fallback = p["launcher"]
-    launchers = ",\n        ".join(
-        f'applicationExists("{d}") ? "applications:{d}" : ""' if d in p["task_launchers_optional"]
-        else f'"applications:{d}"' for d in p["task_launchers"])
+    launchers = ",\n        ".join(f'"{url}"' for url in p["task_launchers"])
     cc = p["control_center"]
     ro_tray, kde_tray = p["tray"]
     clock_family, clock_size = _clock_font(t)
@@ -146,7 +144,7 @@ if (tasks) {{
     var launchers = [
         {launchers}
     ];
-    tasks.writeConfig("launchers", launchers.filter(function (l) {{ return l !== ""; }}).join(","));
+    tasks.writeConfig("launchers", launchers.join(","));
     tasks.writeConfig("showOnlyCurrentScreen", "true");
     tasks.writeConfig("showOnlyCurrentDesktop", "false");
     tasks.writeConfig("groupingStrategy", "1");
