@@ -78,6 +78,12 @@ class Entry:
     rename: bool = False     # tek dosya, hedef adı farklı
 
 
+# Fotoğraf duvar kâğıtları (Enes Malik ARSLAN; LICENSES/ASSETS.md). Koyu sürümleri yok: images_dark olmayınca
+# Plasma iki şemada da contents/images'ı gösterir.
+PHOTO_WALLPAPERS = ("RoGunbatimi", "RoKirpi", "RoTeleferik")
+_PHOTO_FILES = tuple(f"wallpapers/{name}/{rel}" for name in PHOTO_WALLPAPERS
+                     for rel in ("metadata.json", "contents/images/3840x2160.jpg"))
+
 INSTALL: tuple[Entry, ...] = (
     Entry("platform/plasma/color-schemes/RoLight.colors", "{datadir}/color-schemes/RoLight.colors"),
     Entry("platform/plasma/color-schemes/RoDark.colors", "{datadir}/color-schemes/RoDark.colors"),
@@ -111,6 +117,7 @@ INSTALL: tuple[Entry, ...] = (
     Entry("assets/wallpapers/RoSisliUfuk1", "{datadir}/wallpapers/RoSisliUfuk1"),
     Entry("assets/wallpapers/RoSisliUfuk2", "{datadir}/wallpapers/RoSisliUfuk2"),
     Entry("assets/wallpapers/RoDuz", "{datadir}/wallpapers/RoDuz"),
+    *(Entry(f"assets/wallpapers/{name}", f"{{datadir}}/wallpapers/{name}") for name in PHOTO_WALLPAPERS),
     Entry("platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-peek-desktop.js",
           "{datadir}/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-peek-desktop.js", local=False),
     Entry("platform/plasma/shells/org.kde.plasma.desktop/contents/updates/ro-panel-2.0.8.js",
@@ -389,6 +396,7 @@ INSTALLED_REQUIRED: tuple[str, ...] = (
     "usr/share/wallpapers/RoDuz/metadata.json",
     "usr/share/wallpapers/RoDuz/contents/images/3840x2160.jpg",
     "usr/share/wallpapers/RoDuz/contents/images_dark/3840x2160.jpg",
+    *(f"usr/share/{path}" for path in _PHOTO_FILES),
     "usr/share/ro-theme/wallpapers/login.jpg",
     "usr/share/plymouth/themes/ro-theme/ro-theme.plymouth",
     "usr/lib/plasmalogin/plasmalogin.conf.d/20-ro-theme.conf",
@@ -571,6 +579,7 @@ REQUIRED_FILES = (
     "{datadir}/wallpapers/RoDuz/metadata.json",
     "{datadir}/wallpapers/RoDuz/contents/images/3840x2160.jpg",
     "{datadir}/wallpapers/RoDuz/contents/images_dark/3840x2160.jpg",
+    *(f"{{datadir}}/{path}" for path in _PHOTO_FILES),
     "{datadir}/ro-theme/qml/RoTokens.qml",
     "{datadir}/ro-theme/qml/org/ro/theme/qmldir",
     "{datadir}/ro-theme/qml/org/ro/theme/RoTokens.qml",

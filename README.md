@@ -49,3 +49,8 @@ Sürüm süreci: `docs/release-build.md`.
 
 Kod ve üretilen dosyalar GPL-3.0-or-later; görseller CC-BY-SA-4.0; GRUB yazı tipi OFL-1.1.
 Ayrıntı: `LICENSES/ASSETS.md`.
+
+## Teşekkür
+
+Gün Batımı, Kirpi ve Teleferik duvar kâğıtlarındaki fotoğraflar Enes Malik ARSLAN'a aittir (© Enes Malik
+ARSLAN, CC-BY-SA-4.0) ve izniyle kullanılmıştır. Kendisine teşekkür ederiz.
