@@ -108,7 +108,8 @@ def _walk(src: Path, dest: str, files: set, dirs: set) -> None:
         if "__pycache__" in path.parts or path.suffix == ".pyc":
             continue
         target = f"{dest}/{path.relative_to(src).as_posix()}"
-        (dirs if path.is_dir() else files).add(target)
+        # Dizine giden bağ RPM'de dizin değil dosyadır (ör. places/16@2x -> 16).
+        (dirs if path.is_dir() and not path.is_symlink() else files).add(target)
 
 
 def expected_paths(root: Path = ROOT) -> tuple[set[str], set[str]]:
